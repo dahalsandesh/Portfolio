@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,700;9..144,800&family=Plus+Jakarta+Sans:wght@500;600;700&display=swap');
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      width: 1200px; height: 630px; overflow: hidden; position: relative;
+      background: #0f3866;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+    }
+    .bg {
+      position: absolute; inset: 0; width: 100%; height: 100%;
+      object-fit: cover; object-position: center 45%;
+    }
+    .scrim {
+      position: absolute; inset: 0;
+      background: linear-gradient(180deg, rgba(9,36,66,0.68) 0%, rgba(9,36,66,0.38) 55%, rgba(9,36,66,0.82) 100%);
+    }
+    .card {
+      position: absolute; left: 72px; right: 72px; top: 50%;
+      transform: translateY(-50%);
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 40px;
+    }
+    .badge {
+      display: inline-flex; align-items: center; gap: 14px;
+      background: rgba(250,246,239,0.96); color: #0f3866;
+      padding: 10px 18px 10px 12px; border-radius: 999px;
+      font-size: 16px; font-weight: 700; letter-spacing: 0.04em;
+    }
+    .box {
+      background: rgba(200,68,34,0.94); color: #ffffff;
+      padding: 40px 46px; max-width: 790px;
+      box-shadow: 0 28px 60px rgba(0,0,0,0.38);
+    }
+    h1 {
+      font-family: 'Fraunces', Georgia, serif;
+      font-size: 64px; font-weight: 800; line-height: 1.05;
+      letter-spacing: -0.025em; margin-top: 18px;
+    }
+    p {
+      font-size: 22px; line-height: 1.45; margin-top: 16px;
+      color: rgba(255,255,255,0.92); max-width: 680px;
+    }
+    .foot {
+      position: absolute; left: 72px; right: 72px; bottom: 38px;
+      display: flex; justify-content: space-between; align-items: center;
+      color: #faf6ef; font-size: 18px; font-weight: 600;
+    }
+  </style>
+</head>
+<body>
+  <img class="bg" src="file:///home/dahal/portfolio-pro/public/assets/images/himalaya-banner.jpg" />
+  <div class="scrim"></div>
+  <div class="card">
+    <div class="box">
+      <div style="font-size:15px;font-weight:700;letter-spacing:0.18em;color:rgba(255,255,255,0.88);text-transform:uppercase;">
+        Sandesh Dahal
+      </div>
+      <h1>Software built for real operations.</h1>
+      <p>Software Engineer &amp; Systems Architect · 3+ yrs shipping North American workforce platforms, ERPs, multi-tenant HRMS &amp; Android systems.</p>
+    </div>
+  </div>
+  <div class="foot">
+    <span>Kathmandu, Nepal</span>
+    <span>dahalsandesh.com.np</span>
+  </div>
+</body>
+</html>

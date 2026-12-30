@@ -1,0 +1,522 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Sandesh Dahal — Resume</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap');
+
+    @page {
+      size: A4;
+      margin: 10mm 13mm 10mm 13mm;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Plus Jakarta Sans', 'Segoe UI', Arial, sans-serif;
+      color: #191c22;
+      background: #ffffff;
+      font-size: 8.4pt;
+      line-height: 1.36;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+
+    a {
+      color: #0f3866;
+      text-decoration: none;
+    }
+
+    a:hover {
+      text-decoration: underline;
+    }
+
+    .topbar {
+      height: 3.5px;
+      background: linear-gradient(90deg, #0f3866 0%, #0f3866 72%, #c84422 72%, #c84422 100%);
+      border-radius: 2px;
+      margin-bottom: 10px;
+    }
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 16px;
+      padding-bottom: 9px;
+      border-bottom: 1px solid #d7dde5;
+    }
+
+    .identity h1 {
+      font-family: 'Fraunces', Georgia, serif;
+      font-size: 21pt;
+      font-weight: 700;
+      color: #0f3866;
+      letter-spacing: -0.02em;
+      line-height: 1.04;
+    }
+
+    .identity .role {
+      margin-top: 3px;
+      font-size: 9.8pt;
+      font-weight: 600;
+      color: #c84422;
+      letter-spacing: 0.01em;
+    }
+
+    .identity .tagline {
+      margin-top: 3px;
+      font-size: 8.1pt;
+      color: #4b5563;
+    }
+
+    .contact {
+      text-align: right;
+      font-size: 7.9pt;
+      line-height: 1.5;
+      color: #374151;
+      white-space: nowrap;
+    }
+
+    .contact strong {
+      color: #0f3866;
+      font-weight: 600;
+    }
+
+    section {
+      margin-top: 10px;
+    }
+
+    h2 {
+      font-size: 7.7pt;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.14em;
+      color: #0f3866;
+      padding-bottom: 2.5px;
+      border-bottom: 1.15px solid #0f3866;
+      margin-bottom: 6px;
+    }
+
+    .summary {
+      font-size: 8.3pt;
+      line-height: 1.42;
+      color: #2c333f;
+    }
+
+    .skills-grid {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 8pt;
+    }
+
+    .skills-grid td {
+      padding: 1.8px 0;
+      vertical-align: top;
+      line-height: 1.36;
+    }
+
+    .skills-grid td.cat {
+      width: 132px;
+      font-weight: 700;
+      color: #0f3866;
+      padding-right: 10px;
+    }
+
+    .entry {
+      margin-bottom: 9px;
+      page-break-inside: avoid;
+    }
+
+    .entry:last-child {
+      margin-bottom: 0;
+    }
+
+    .entry-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 10px;
+    }
+
+    .entry-title {
+      font-size: 9.4pt;
+      font-weight: 700;
+      color: #0f3866;
+    }
+
+    .entry-sub {
+      font-size: 8.2pt;
+      font-weight: 600;
+      color: #c84422;
+    }
+
+    .entry-meta {
+      font-size: 7.8pt;
+      font-weight: 600;
+      color: #4b5563;
+      white-space: nowrap;
+    }
+
+    .entry-desc {
+      margin-top: 1.5px;
+      font-size: 8pt;
+      color: #4b5563;
+      font-style: italic;
+    }
+
+    ul.bullets {
+      margin-top: 3px;
+      padding-left: 13px;
+    }
+
+    ul.bullets li {
+      margin-bottom: 2.2px;
+      font-size: 8.1pt;
+      line-height: 1.36;
+      color: #1f242d;
+    }
+
+    ul.bullets li::marker {
+      color: #c84422;
+    }
+
+    .proj {
+      margin-bottom: 7px;
+      page-break-inside: avoid;
+    }
+
+    .proj:last-child {
+      margin-bottom: 0;
+    }
+
+    .proj-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 8px;
+    }
+
+    .proj-name {
+      font-size: 8.75pt;
+      font-weight: 700;
+      color: #0f3866;
+    }
+
+    .proj-stack {
+      font-size: 7.4pt;
+      font-weight: 600;
+      color: #5b6472;
+      white-space: nowrap;
+    }
+
+    .proj-desc {
+      margin-top: 1.2px;
+      font-size: 8pt;
+      line-height: 1.36;
+      color: #2c333f;
+    }
+
+    .proj-links {
+      font-size: 7.7pt;
+      color: #0f3866;
+      font-weight: 600;
+    }
+
+    .two-col {
+      display: flex;
+      justify-content: space-between;
+      gap: 22px;
+    }
+
+    .two-col > div {
+      flex: 1;
+    }
+
+    .edu-item {
+      margin-bottom: 5px;
+    }
+
+    .edu-deg {
+      font-weight: 700;
+      color: #0f3866;
+      font-size: 8.4pt;
+    }
+
+    .edu-school {
+      font-size: 8pt;
+      color: #374151;
+    }
+
+    .edu-meta {
+      font-size: 7.6pt;
+      color: #6b7280;
+    }
+
+    .pill-line {
+      font-size: 8pt;
+      color: #2c333f;
+      line-height: 1.42;
+    }
+
+    .page-break {
+      page-break-before: always;
+      break-before: page;
+    }
+
+    .p2-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      padding-bottom: 5px;
+      margin-bottom: 8px;
+      border-bottom: 1px solid #d7dde5;
+      font-size: 7.8pt;
+      color: #6b7280;
+    }
+
+    .p2-header strong {
+      font-family: 'Fraunces', Georgia, serif;
+      font-size: 10.5pt;
+      color: #0f3866;
+      font-weight: 700;
+    }
+  </style>
+</head>
+<body>
+  <div class="topbar"></div>
+
+  <header>
+    <div class="identity">
+      <h1>Sandesh Dahal</h1>
+      <div class="role">Software Engineer &amp; Systems Architect</div>
+      <div class="tagline">Kathmandu, Nepal &nbsp;·&nbsp; 3+ Years Building Production SaaS, ERPs, Multi-Tenant Systems &amp; Android Apps</div>
+    </div>
+    <div class="contact">
+      <div><a href="mailto:dahalsandesh55@gmail.com">dahalsandesh55@gmail.com</a></div>
+      <div>+977 986-6878716</div>
+      <div><a href="https://dahalsandesh.com.np"><strong>dahalsandesh.com.np</strong></a></div>
+      <div><a href="https://github.com/dahalsandesh">github.com/dahalsandesh</a></div>
+      <div><a href="https://linkedin.com/in/sandesh-dahal-56b910255/">linkedin.com/in/sandesh-dahal-56b910255</a></div>
+    </div>
+  </header>
+
+  <section>
+    <h2>Professional Summary</h2>
+    <p class="summary">
+      Full-stack software engineer and systems architect with <strong>3+ years</strong> of hands-on experience delivering production enterprise software across North American and domestic markets. Currently contributing through <strong>Virtuosway Software</strong> (subsidiary of <strong>EeposIT</strong>, US) to a Canadian / international enterprise workforce management platform (under NDA), following core engineering on a dairy supply-chain ERP (<strong>KishanCare</strong>) and a complete multi-tenant HRMS suite. Also active as an independent freelancer shipping commissioned client storefronts, SaaS platforms, PostgreSQL/RBAC architecture, and native Kotlin Android &amp; vehicle-telemetry systems.
+    </p>
+  </section>
+
+  <section>
+    <h2>Core Technical Stack</h2>
+    <table class="skills-grid">
+      <tr>
+        <td class="cat">Languages</td>
+        <td>JavaScript (ES2023+), TypeScript, Kotlin, SQL (PostgreSQL), HTML5, CSS3, Bash, Python, C++ / Java (OOP)</td>
+      </tr>
+      <tr>
+        <td class="cat">Backend &amp; Architecture</td>
+        <td>Node.js, Express, REST APIs, Multi-Tenant Schema Isolation, Row-Level Security (RLS), RBAC, Atomic Concurrency Locks, JWT Auth</td>
+      </tr>
+      <tr>
+        <td class="cat">Databases &amp; Storage</td>
+        <td>PostgreSQL (indexing, query planning, <code>work_mem</code> tuning), MongoDB, MySQL, Cloudflare R2 / S3-compatible Object Storage</td>
+      </tr>
+      <tr>
+        <td class="cat">Frontend &amp; Web</td>
+        <td>React, Next.js (App Router), Vite, Redux Toolkit, Tailwind CSS, Responsive UI, Technical SEO &amp; OpenGraph</td>
+      </tr>
+      <tr>
+        <td class="cat">Mobile &amp; Hardware</td>
+        <td>Android Kotlin, CameraX Barcode Scanning, GPS Geofencing &amp; Anti-Mock Location, ELM327 OBD-II, ESP32 CAN Bridge, Offline-First Apps</td>
+      </tr>
+      <tr>
+        <td class="cat">Cloud, Edge &amp; DevOps</td>
+        <td>Cloudflare Workers &amp; Cron Triggers, Docker, Nginx, Linux VPS, Render, Vercel, AWS EC2, GitHub Actions CI/CD, Signed APK Releases</td>
+      </tr>
+    </table>
+  </section>
+
+  <section>
+    <h2>Professional Experience</h2>
+
+    <div class="entry">
+      <div class="entry-head">
+        <div>
+          <span class="entry-title">Virtuosway Software Pvt. Ltd.</span>
+          <span class="entry-sub">&nbsp;·&nbsp; Software Engineer (Full-Time, Current)</span>
+        </div>
+        <div class="entry-meta">Kathmandu, Nepal</div>
+      </div>
+      <div class="entry-desc">Subsidiary of EeposIT (United States) &nbsp;·&nbsp; Preceded by Software Engineering Internship</div>
+      <ul class="bullets">
+        <li><strong>North American Enterprise Workforce Platform (NDA):</strong> Contributing to a Canadian-based, international workforce management platform handling complex shift scheduling, labor compliance constraints, multi-region operations, and high-reliability production releases (client name withheld under NDA).</li>
+        <li><strong>KishanCare — Dairy Management &amp; Enterprise ERP (<a href="https://kishancare.com">kishancare.com</a>):</strong> Engineered core modules connecting field milk collection directly to lab-based Fat/SNF quality pricing, farmer settlements, cold-chain inventory, billing, and accounting ledgers.</li>
+        <li><strong>Multi-Tenant HRMS Suite:</strong> Built end-to-end employee-lifecycle workflows spanning asset custody, attendance, GPS geofencing, salary &amp; payroll computation, candidate onboarding, interview management, and an embedded internal AI chatbot.</li>
+        <li><strong>Infrastructure &amp; Security:</strong> Designed PostgreSQL multi-schema tenant isolation, fine-grained RBAC enforcement, and Dockerized service deployments behind Nginx on Linux cloud servers.</li>
+      </ul>
+    </div>
+
+    <div class="entry">
+      <div class="entry-head">
+        <div>
+          <span class="entry-title">Independent Engineering</span>
+          <span class="entry-sub">&nbsp;·&nbsp; Freelance &amp; Commissioned Software Engineer</span>
+        </div>
+        <div class="entry-meta">3+ Years &nbsp;·&nbsp; Remote / Kathmandu</div>
+      </div>
+      <div class="entry-desc">Client websites, custom full-stack applications, SaaS products &amp; technical consulting</div>
+      <ul class="bullets">
+        <li><strong>Commissioned Client Websites &amp; E-Commerce:</strong> Designed, engineered, and launched production storefronts including <strong>IT Shop Pvt. Ltd.</strong> (<a href="https://itshop.com.np">itshop.com.np</a>) using Next.js 14 — featuring product catalog, brand/category filters, compare &amp; wishlist, promotions, technical SEO, and custom domain deployment on Vercel — alongside responsive business websites with DNS/SSL and analytics setup.</li>
+        <li><strong>Custom Full-Stack &amp; SaaS Delivery:</strong> Delivered complete multi-tenant web platforms and booking/POS tools (<strong>PharmacyPulse</strong>, <strong>SportsConnectPro</strong>, <strong>PasalOS</strong>) covering requirements discovery, schema design, REST APIs, QR/credit billing, Cloudflare R2 document storage, and automated deployments.</li>
+        <li><strong>Backend, Database &amp; Edge Consulting:</strong> Advised and implemented PostgreSQL multi-tenancy patterns, RBAC policy enforcement, disk-spill query diagnostics, and hybrid edge/API hosting using Cloudflare Workers, Render, Docker, and Nginx.</li>
+        <li><strong>Mobile &amp; Hardware Systems:</strong> Shipped signed Kotlin Android companion apps with GPS geofencing and CameraX barcode scanning, plus automotive OBD-II / CAN telemetry software (<strong>DriveCockpit</strong>).</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- Page 2 -->
+  <div class="page-break"></div>
+
+  <div class="p2-header">
+    <strong>Sandesh Dahal</strong>
+    <span>Selected Engineering Projects, Open Source &amp; Education &nbsp;·&nbsp; <a href="https://dahalsandesh.com.np">dahalsandesh.com.np</a></span>
+  </div>
+
+  <section style="margin-top: 4px;">
+    <h2>Selected Client, Product &amp; Systems Projects</h2>
+
+    <div class="proj">
+      <div class="proj-head">
+        <span class="proj-name">IT Shop Pvt. Ltd. — Commissioned E-Commerce Storefront</span>
+        <span class="proj-stack">Next.js 14 · TypeScript · Tailwind · Vercel</span>
+      </div>
+      <p class="proj-desc">
+        Production laptop &amp; IT hardware retail storefront for Share Market Complex, Putalisadak, Kathmandu. Includes structured brand/category navigation, live search, product comparison, wishlist, promotional festival banners, and custom domain hosting.
+        &nbsp;<span class="proj-links"><a href="https://itshop.com.np">itshop.com.np</a></span>
+      </p>
+    </div>
+
+    <div class="proj">
+      <div class="proj-head">
+        <span class="proj-name">PharmacyPulse — Multi-Tenant Pharmacy SaaS &amp; Android App</span>
+        <span class="proj-stack">React · Node.js · MongoDB · Kotlin · R2 · Render</span>
+      </div>
+      <p class="proj-desc">
+        End-to-end pharmacy POS &amp; ERP engineered for loose-tablet dispensing, FEFO batch allocation (skipping expired stock), integer-paisa COGS arithmetic, supplier credit ledgers, DDA prescription registers, Cloudflare R2 document scans/invoices with per-tenant quota tracking, anti-mock GPS clock-in, 10-minute Cloudflare keep-alive cron, and permanent GitHub Actions signed APK builds.
+        &nbsp;<span class="proj-links"><a href="https://pharmacypulse.vercel.app">Live App</a> · <a href="https://github.com/dahalsandesh/PharmacyPulse">GitHub</a></span>
+      </p>
+    </div>
+
+    <div class="proj">
+      <div class="proj-head">
+        <span class="proj-name">SportsConnectPro — Multi-Venue Booking Engine</span>
+        <span class="proj-stack">React · Node.js · REST API · Atomic Slot Locks</span>
+      </div>
+      <p class="proj-desc">
+        Real-time sports court and turf reservation platform enforcing atomic concurrency validation to eliminate double-bookings during simultaneous requests, dynamic peak/off-peak hourly pricing tiers, and separate frontend &amp; API deployments.
+        &nbsp;<span class="proj-links"><a href="https://sportsconnectpro.vercel.app">Live App</a> · <a href="https://github.com/dahalsandesh/SportsConnectPro">GitHub</a></span>
+      </p>
+    </div>
+
+    <div class="proj">
+      <div class="proj-head">
+        <span class="proj-name">PasalOS — Edge Retail Point of Sale</span>
+        <span class="proj-stack">Cloudflare Workers · React · Node.js · R2 · QR Billing</span>
+      </div>
+      <p class="proj-desc">
+        Keyboard-first retail POS built for fast local checkout with estimate billing, dynamic QR payments, stock tracking, global edge SPA delivery on Cloudflare Workers, and R2 media asset management.
+        &nbsp;<span class="proj-links"><a href="https://pasal-os.dahalsandesh55.workers.dev">Live App</a> · <a href="https://github.com/dahalsandesh/pasal-os">GitHub</a></span>
+      </p>
+    </div>
+
+    <div class="proj">
+      <div class="proj-head">
+        <span class="proj-name">DriveCockpit — Android Automotive Head Unit &amp; Telemetry</span>
+        <span class="proj-stack">Kotlin · ELM327 OBD-II · ESP32 CAN · Offline Voice</span>
+      </div>
+      <p class="proj-desc">
+        Low-glare custom car launcher deployed on a real Ford EcoSport Android head unit. Streams raw Bluetooth ELM327 v1.5 OBD-II PID frames and optional ESP32 CAN bridge data with 60fps needle smoothing, night-safe thermal warnings, and offline quantized voice prompts.
+        &nbsp;<span class="proj-links"><a href="https://github.com/dahalsandesh/drive-cockpit">GitHub</a></span>
+      </p>
+    </div>
+
+    <div class="proj">
+      <div class="proj-head">
+        <span class="proj-name">Global Browser-Local Utility Suite (3 Standalone Web Apps)</span>
+        <span class="proj-stack">React · Vite · SVG/PDF Engine · Cloudflare Workers</span>
+      </div>
+      <p class="proj-desc">
+        Zero-server, privacy-first client-side web utilities deployed on Cloudflare Workers Static Assets with full SEO sitemaps:
+        <strong>Label Sheet Studio</strong> (mm-exact printable barcode/QR templates — <a href="https://label-sheet-studio.dahalsandesh55.workers.dev">live</a>),
+        <strong>Private Doc Studio</strong> (in-browser PDF merge/split/rotate, exact-KB compression &amp; passport sheet maker — <a href="https://private-doc-studio.dahalsandesh55.workers.dev">live</a>), and
+        <strong>Seller Fee Hub</strong> (12-marketplace profit &amp; reverse-pricing calculator — <a href="https://seller-fee-hub.dahalsandesh55.workers.dev">live</a>).
+      </p>
+    </div>
+
+    <div class="proj">
+      <div class="proj-head">
+        <span class="proj-name">Pocket Developer &amp; Sangalo — Mobile Linux Engineering</span>
+        <span class="proj-stack">Android · Linux CLI · Automation · Offline-First</span>
+      </div>
+      <p class="proj-desc">
+        Open-source mobile workstation turning an Android smartphone into a full Linux &amp; AI software development environment — used to build and compile <strong>Sangalo</strong>, an offline Nepali household companion app, entirely on-device without a desktop computer.
+        &nbsp;<span class="proj-links"><a href="https://github.com/dahalsandesh/pocket-developer">Pocket Developer</a> · <a href="https://github.com/dahalsandesh/sangalo">Sangalo</a></span>
+      </p>
+    </div>
+  </section>
+
+  <section>
+    <h2>Open-Source Systems &amp; Database Engineering</h2>
+    <ul class="bullets">
+      <li><strong><a href="https://github.com/dahalsandesh/Multi-Tenant-Postgres-Core">Multi-Tenant-Postgres-Core</a>:</strong> Reference patterns for schema-isolated multi-tenancy, tenant context propagation, and strict data boundary enforcement in PostgreSQL.</li>
+      <li><strong><a href="https://github.com/dahalsandesh/RBAC-Guardian">RBAC-Guardian</a>:</strong> Policy-driven role-based access control framework designed to prevent authorization drift and cross-tenant privilege escalation.</li>
+      <li><strong><a href="https://github.com/dahalsandesh/pg-memory-spill-benchmarker">pg-memory-spill-benchmarker</a>:</strong> Benchmarking utility surfacing PostgreSQL <code>work_mem</code> disk spills and slow sort/hash plans before production load spikes.</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>Interactive Portfolio Lab</h2>
+    <p class="summary">
+      Built live browser simulations at <a href="https://dahalsandesh.com.np/#interactive"><strong>dahalsandesh.com.np</strong></a> demonstrating real production engineering trade-offs: concurrent double-booking race conditions vs. atomic Postgres exclusion locks, multi-worker shift constraint solving, RLS tenant isolation gates, raw ELM327 hex frame decoding, and FEFO integer-paisa batch allocation.
+    </p>
+  </section>
+
+  <section>
+    <div class="two-col">
+      <div>
+        <h2>Education</h2>
+        <div class="edu-item">
+          <div class="edu-deg">B.E. in Information Technology</div>
+          <div class="edu-school">Nepal College of Information Technology (Pokhara University)</div>
+          <div class="edu-meta">Balkumari, Lalitpur &nbsp;·&nbsp; 2021 – Completed</div>
+        </div>
+        <div class="edu-item">
+          <div class="edu-deg">+2 Science (PCM Major)</div>
+          <div class="edu-school">Trinity International College</div>
+          <div class="edu-meta">Dillibazar, Kathmandu &nbsp;·&nbsp; 2018 – 2020</div>
+        </div>
+      </div>
+
+      <div>
+        <h2>Community &amp; Languages</h2>
+        <div class="pill-line">
+          <strong>Community:</strong> Former active member, Nepal Open Source Klub (NCIT) — participated in engineering challenges and hackathons.
+        </div>
+        <div class="pill-line" style="margin-top: 6px;">
+          <strong>Languages:</strong> English (Professional), Nepali (Native), Hindi (Fluent).
+        </div>
+        <div class="pill-line" style="margin-top: 6px;">
+          <strong>Availability:</strong> Open to senior full-stack roles, technical architecture consulting, and commissioned client web/software builds.
+        </div>
+      </div>
+    </div>
+  </section>
+</body>
+</html>

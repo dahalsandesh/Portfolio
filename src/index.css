@@ -1,0 +1,59 @@
+@import "tailwindcss";
+
+:root {
+  --indigo: #0f3866;
+  --indigo-deep: #092442;
+  --vermilion: #c84422;
+  --vermilion-dark: #a63518;
+  --paper: #faf6ef;
+  --paper-soft: #f2ebe0;
+  --card: #ffffff;
+  --ink: #171a21;
+  --muted: #565d68;
+  --rule: rgba(23, 26, 33, 0.10);
+  --pine: #1b5139;
+}
+
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+
+body {
+  margin: 0;
+  background-color: var(--paper);
+  color: var(--ink);
+  font-family: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+.font-display {
+  font-family: "Fraunces", Georgia, serif;
+  font-variation-settings: "SOFT" 45, "WONK" 0;
+  letter-spacing: -0.02em;
+}
+.font-mono-tech { font-family: "JetBrains Mono", ui-monospace, monospace; }
+
+.hero-grain::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.08;
+  background-image: radial-gradient(rgba(255, 255, 255, 0.6) 0.5px, transparent 0.5px);
+  background-size: 10px 10px;
+}
+
+.soft-shadow {
+  box-shadow: 0 1px 2px rgba(9, 36, 66, 0.04), 0 12px 32px -12px rgba(9, 36, 66, 0.10);
+}
+
+@keyframes floatSlow {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-5px); }
+}
+.float-slow { animation: floatSlow 5.5s ease-in-out infinite; }
+
+@media (prefers-reduced-motion: reduce) {
+  .float-slow { animation: none; }
+  html { scroll-behavior: auto; }
+}

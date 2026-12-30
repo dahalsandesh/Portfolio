@@ -1,0 +1,10 @@
+name = "dahalsandesh-portfolio-api"
+main = "contact-worker.js"
+compatibility_date = "2026-01-01"
+
+[[kv_namespaces]]
+binding = "PORTFOLIO_KV"
+id = "0cc464286ec14ccaa1804bfa9ddc5ad6"
+
+# Optional: set secret webhook for instant Discord/Slack/Telegram alerts on contact form
+# npx wrangler secret put WEBHOOK_URL
