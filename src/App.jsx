@@ -367,11 +367,6 @@ export default function App() {
 
           <div className="grid items-start gap-10 md:grid-cols-12">
             <div className="space-y-5 md:col-span-4 md:pt-12">
-              <div className="inline-flex items-center gap-2 rounded-full bg-emerald-50 px-3 py-1 text-[11px] font-semibold text-emerald-800 ring-1 ring-emerald-200">
-                <span className="h-2 w-2 rounded-full bg-emerald-500 animate-pulse" />
-                Available for new projects &amp; roles
-              </div>
-
               <div>
                 <div className="text-xs font-bold uppercase tracking-wider text-[#d94f2a]">Direct Email</div>
                 <div className="mt-2 flex flex-wrap items-center gap-2">
