@@ -708,7 +708,7 @@ export default function BeatSandeshLab() {
         </div>
       )}
 
-      <div className="p-4 sm:p-8">
+      <div className="p-3 sm:p-8">
         {game === 'pong' && <PacketPongDuel onScore={setGlobalStats} soundOn={soundOn} showAlgo={showAlgo} />}
         {game === 'dash' && <PacketDashDuel onScore={setGlobalStats} soundOn={soundOn} showAlgo={showAlgo} />}
         {game === 'ttt' && <QuickTicTacToe onScore={setGlobalStats} soundOn={soundOn} showAlgo={showAlgo} />}

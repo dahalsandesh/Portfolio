@@ -475,6 +475,32 @@ export default {
       return json({ ok: true }, 200, headers);
     }
 
+    // Track lightweight conversion events (e.g. direct Resume PDF downloads)
+    if (path === '/api/analytics/event' && request.method === 'POST') {
+      let body = {};
+      try { body = await request.json(); } catch { return json({ ok: false }, 400, headers); }
+      const type = String(body.type || '');
+      if (type === 'resume_download' && env.PORTFOLIO_KV) {
+        const count = Number((await env.PORTFOLIO_KV.get('stats:resume_downloads')) || 0) + 1;
+        await env.PORTFOLIO_KV.put('stats:resume_downloads', String(count));
+        const sid = String(body.sessionId || '').replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 40);
+        if (sid) {
+          const visitKey = await env.PORTFOLIO_KV.get(`vmap:${sid}`);
+          if (visitKey) {
+            const raw = await env.PORTFOLIO_KV.get(visitKey);
+            if (raw) {
+              try {
+                const v = JSON.parse(raw);
+                v.resumeDownloaded = true;
+                await env.PORTFOLIO_KV.put(visitKey, JSON.stringify(v), { expirationTtl: 60 * 60 * 24 * 90 });
+              } catch { /* ignore */ }
+            }
+          }
+        }
+      }
+      return json({ ok: true }, 200, headers);
+    }
+
     // 3. Visitor greeting stats (global waves counter)
     if (path === '/api/stats' && request.method === 'GET') {
       const waves = Number((env.PORTFOLIO_KV && (await env.PORTFOLIO_KV.get('stats:waves'))) || 0);
@@ -784,6 +810,7 @@ export default {
           }
         }
 
+        const resumeDownloads = Number((env.PORTFOLIO_KV && (await env.PORTFOLIO_KV.get('stats:resume_downloads'))) || 0);
         return json(
           {
             ok: true,
@@ -792,6 +819,7 @@ export default {
               uniqueCountries: Object.keys(byCountry).length,
               avgTimeSec: visits.length ? Math.round(totalTime / visits.length) : 0,
               avgScrollPct: visits.length ? Math.round(totalScroll / visits.length) : 0,
+              resumeDownloads,
               byCountry,
               byReferrer,
               byDevice,

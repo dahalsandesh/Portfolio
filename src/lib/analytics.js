@@ -9,6 +9,17 @@ export function getSessionId() {
   return currentSessionId;
 }
 
+export function trackResumeDownload() {
+  if (typeof window === 'undefined') return;
+  const payload = JSON.stringify({ sessionId: getSessionId(), type: 'resume_download' });
+  const url = `${PORTFOLIO_API}/api/analytics/event`;
+  if (navigator.sendBeacon) {
+    navigator.sendBeacon(url, new Blob([payload], { type: 'application/json' }));
+  } else {
+    fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: payload, keepalive: true }).catch(() => {});
+  }
+}
+
 // Privacy-friendly, zero-cookie first-party analytics (2 requests max per visit: load + pagehide)
 export function initVisitorAnalytics() {
   if (typeof window === 'undefined') return () => {};

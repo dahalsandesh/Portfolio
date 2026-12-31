@@ -7,7 +7,7 @@ import HimalayaMural from './components/HimalayaMural.jsx';
 import HimalayanCompanion from './components/HimalayanCompanion.jsx';
 import Reveal from './components/Reveal.jsx';
 import { PORTFOLIO_API } from './data/api.js';
-import { getSessionId, initVisitorAnalytics } from './lib/analytics.js';
+import { getSessionId, initVisitorAnalytics, trackResumeDownload } from './lib/analytics.js';
 
 const AdminModal = lazy(() => import('./components/AdminModal.jsx'));
 
@@ -24,6 +24,8 @@ export default function App() {
   const [formState, setFormState] = useState({ status: 'idle', note: '' });
   const [adminOpen, setAdminOpen] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
+  const [showAllProjects, setShowAllProjects] = useState(false);
+  const [expandedExp, setExpandedExp] = useState({});
   const footTapsRef = useRef({ count: 0, ts: 0 });
 
   useEffect(() => initVisitorAnalytics(), []);
@@ -229,7 +231,7 @@ export default function App() {
               <a
                 href={PROFILE.resumePath}
                 download
-                onClick={() => setMenuOpen(false)}
+                onClick={() => { trackResumeDownload(); setMenuOpen(false); }}
                 className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-full bg-[#c84422] text-sm font-bold text-white"
               >
                 <Download size={16} /> Download Resume (PDF)
@@ -259,7 +261,7 @@ export default function App() {
               <a href="#interactive" className="inline-flex items-center gap-1.5 rounded-full bg-[#092442] px-5 py-2 text-xs font-semibold text-white transition hover:bg-[#06182c] sm:text-sm">
                 Try live demos <ArrowUpRight size={15} />
               </a>
-              <a href={PROFILE.resumePath} download className="inline-flex items-center gap-1.5 rounded-full border border-white/75 px-5 py-2 text-xs font-semibold text-white transition hover:bg-white/15 sm:text-sm">
+              <a href={PROFILE.resumePath} download onClick={trackResumeDownload} className="inline-flex items-center gap-1.5 rounded-full border border-white/75 px-5 py-2 text-xs font-semibold text-white transition hover:bg-white/15 sm:text-sm">
                 <Download size={14} /> Resume
               </a>
             </div>
@@ -325,9 +327,13 @@ export default function App() {
           </div>
           </Reveal>
 
-          <div className="grid gap-8 md:grid-cols-2">
+          <div className="grid gap-6 md:grid-cols-2 md:gap-8">
             {PROJECTS.map((project, idx) => (
-              <Reveal key={project.id} delay={(idx % 2) * 80} className={idx === 0 ? 'md:col-span-2' : ''}>
+              <Reveal
+                key={project.id}
+                delay={(idx % 2) * 80}
+                className={`${idx === 0 ? 'md:col-span-2' : ''} ${!showAllProjects && idx >= 3 ? 'hidden md:block' : ''}`}
+              >
               <article
                 onClick={() => setSelectedProject(project)}
                 className={`group h-full cursor-pointer overflow-hidden rounded-2xl border border-[#191c22]/10 bg-white transition duration-300 hover:-translate-y-1 hover:shadow-xl soft-shadow ${idx === 0 ? 'md:grid md:grid-cols-12' : ''}`}
@@ -365,6 +371,19 @@ export default function App() {
               </Reveal>
             ))}
           </div>
+
+          {PROJECTS.length > 3 && (
+            <div className="mt-7 text-center md:hidden">
+              <button
+                type="button"
+                onClick={() => setShowAllProjects((v) => !v)}
+                className="inline-flex items-center gap-1.5 rounded-full border border-[#0f3866]/25 bg-white px-5 py-2.5 text-xs font-bold text-[#0f3866] shadow-sm transition active:scale-95"
+              >
+                {showAllProjects ? 'Show fewer projects' : `Show ${PROJECTS.length - 3} more projects`}
+                <ChevronDown size={14} className={`transition ${showAllProjects ? 'rotate-180' : ''}`} />
+              </button>
+            </div>
+          )}
         </section>
 
         {/* Interactive Demos */}
@@ -399,7 +418,15 @@ export default function App() {
                 <div className="space-y-4 md:col-span-8">
                   <div className="text-lg font-bold text-[#191c22]">{item.role}</div>
                   <p className="text-sm leading-relaxed text-[#464c56]">{item.summary}</p>
-                  <ul className="space-y-2 text-sm leading-relaxed text-[#191c22]">
+                  <button
+                    type="button"
+                    onClick={() => setExpandedExp((prev) => ({ ...prev, [item.company]: !prev[item.company] }))}
+                    className="inline-flex items-center gap-1 text-xs font-bold text-[#0f3866] md:hidden"
+                  >
+                    {expandedExp[item.company] ? 'Hide highlights' : `Show highlights (${item.highlights.length})`}
+                    <ChevronDown size={13} className={`transition ${expandedExp[item.company] ? 'rotate-180' : ''}`} />
+                  </button>
+                  <ul className={`space-y-2 text-sm leading-relaxed text-[#191c22] ${expandedExp[item.company] ? 'block' : 'hidden md:block'}`}>
                     {item.highlights.map((h) => (
                       <li key={h} className="flex gap-3">
                         <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-[#d94f2a]" />
@@ -427,6 +454,19 @@ export default function App() {
               </Reveal>
             ))}
           </div>
+
+          {PROJECTS.length > 3 && (
+            <div className="mt-7 text-center md:hidden">
+              <button
+                type="button"
+                onClick={() => setShowAllProjects((v) => !v)}
+                className="inline-flex items-center gap-1.5 rounded-full border border-[#0f3866]/25 bg-white px-5 py-2.5 text-xs font-bold text-[#0f3866] shadow-sm transition active:scale-95"
+              >
+                {showAllProjects ? 'Show fewer projects' : `Show ${PROJECTS.length - 3} more projects`}
+                <ChevronDown size={14} className={`transition ${showAllProjects ? 'rotate-180' : ''}`} />
+              </button>
+            </div>
+          )}
         </section>
 
         {/* Capabilities strip */}
@@ -462,7 +502,7 @@ export default function App() {
           </Reveal>
 
           <div className="grid items-start gap-10 md:grid-cols-12">
-            <div className="space-y-5 md:col-span-4 md:pt-12">
+            <div className="order-2 space-y-5 md:order-1 md:col-span-4 md:pt-12">
               <div>
                 <div className="text-xs font-bold uppercase tracking-wider text-[#d94f2a]">Direct Email</div>
                 <div className="mt-2 flex flex-wrap items-center gap-2">
@@ -505,7 +545,7 @@ export default function App() {
               </div>
             </div>
 
-            <div className="relative pt-12 md:col-span-8 md:pt-12">
+            <div className="relative order-1 pt-12 md:order-2 md:col-span-8 md:pt-12">
               <div className="relative">
                 {/* Transparent hand-painted Himalayan red panda resting cleanly on the form edge */}
                 <img

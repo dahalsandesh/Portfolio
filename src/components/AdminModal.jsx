@@ -336,12 +336,13 @@ export default function AdminModal({ open, onClose }) {
             </div>
           ) : tab === 'analytics' ? (
             <div className="space-y-4">
-              <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+              <div className="grid grid-cols-2 gap-3 sm:grid-cols-5">
                 {[
                   ['Visits', analytics.summary.totalVisits || 0],
                   ['Countries', analytics.summary.uniqueCountries || 0],
                   ['Avg Time', fmtDur(analytics.summary.avgTimeSec)],
                   ['Avg Scroll', `${analytics.summary.avgScrollPct || 0}%`],
+                  ['Resumes', analytics.summary.resumeDownloads || 0],
                 ].map(([label, val]) => (
                   <div key={label} className="rounded-xl border border-[#191c22]/10 bg-white p-4">
                     <div className="text-[10px] font-bold uppercase tracking-wider text-[#5c626d]">{label}</div>
@@ -378,7 +379,10 @@ export default function AdminModal({ open, onClose }) {
                         <td className="py-2 pr-3 whitespace-nowrap">{[v.device, v.os, v.browser].filter(Boolean).join(' · ')}</td>
                         <td className="py-2 pr-3 font-mono-tech">{fmtDur(v.timeSpentSec)}</td>
                         <td className="py-2 pr-3 font-mono-tech">{v.maxScrollPct || 0}%</td>
-                        <td className="py-2 text-[#5c626d]">{(v.sections || []).join(', ') || '—'}</td>
+                        <td className="py-2 text-[#5c626d]">
+                          {(v.sections || []).join(', ') || '—'}
+                          {v.resumeDownloaded && <span className="ml-1.5 rounded bg-[#c84422]/15 px-1.5 py-0.5 text-[9px] font-bold text-[#c84422]">PDF</span>}
+                        </td>
                       </tr>
                     ))}
                     {analytics.visits.length === 0 && (
