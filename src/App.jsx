@@ -117,8 +117,16 @@ export default function App() {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    if (!form.name.trim() || !form.email.includes('@') || form.message.trim().length < 10) {
-      setFormState({ status: 'error', note: 'Please enter your name, a valid email, and a short message.' });
+    if (!form.name.trim()) {
+      setFormState({ status: 'error', note: 'Please enter your name.' });
+      return;
+    }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email.trim())) {
+      setFormState({ status: 'error', note: 'Please enter a valid email address.' });
+      return;
+    }
+    if (form.message.trim().length < 3) {
+      setFormState({ status: 'error', note: 'Please write a short message (at least 3 characters).' });
       return;
     }
     if (!CONTACT_API) {

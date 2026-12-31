@@ -584,12 +584,14 @@ export default {
       const message = String(body.message || '').trim().slice(0, 2000);
       const sid = String(body.sessionId || '').replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 40);
 
-      if (!name || !email.includes('@') || message.length < 10) {
-        return json(
-          { ok: false, error: 'Please include your name, a valid email, and a short message (10+ chars).' },
-          400,
-          headers,
-        );
+      if (!name) {
+        return json({ ok: false, error: 'Please include your name.' }, 400, headers);
+      }
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+        return json({ ok: false, error: 'Please enter a valid email address.' }, 400, headers);
+      }
+      if (message.length < 3) {
+        return json({ ok: false, error: 'Please write a short message (at least 3 characters).' }, 400, headers);
       }
 
       const ip = request.headers.get('CF-Connecting-IP') || 'anon';
