@@ -376,6 +376,79 @@ const ADMIN_HTML = `<!doctype html>
 </body>
 </html>`;
 
+function escHtml(str = '') {
+  return String(str).replace(/[&<>"']/g, (c) => ({
+    '&': '&amp;',
+    '<': '&lt;',
+    '>': '&gt;',
+    '"': '&quot;',
+    "'": '&#39;',
+  }[c]));
+}
+
+function buildEmailHtml({ eyebrow = '', heading = '', bodyHtml = '', ctaHtml = '', footerNote = '' }) {
+  return `<!doctype html>
+<html lang="en">
+<head><meta charset="UTF-8" /><meta name="viewport" content="width=device-width,initial-scale=1" /></head>
+<body style="margin:0;padding:0;background:#f4efe6;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#171a21;">
+  <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background:#f4efe6;padding:28px 14px;">
+    <tr>
+      <td align="center">
+        <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="max-width:580px;background:#ffffff;border-radius:16px;overflow:hidden;border:1px solid #e5ddd0;box-shadow:0 8px 28px rgba(15,56,102,0.08);">
+          <tr>
+            <td style="background:#0f3866;padding:22px 28px;border-bottom:4px solid #c84422;">
+              <div style="font-family:Georgia,'Times New Roman',serif;font-size:20px;font-weight:700;color:#faf6ef;letter-spacing:-0.01em;">
+                Sandesh Dahal
+              </div>
+              <div style="font-size:11px;color:#cbd5e1;margin-top:3px;letter-spacing:0.06em;text-transform:uppercase;">
+                Software Engineer &amp; Systems Architect · Kathmandu
+              </div>
+            </td>
+          </tr>
+          <tr>
+            <td style="padding:28px;">
+              ${eyebrow ? `<div style="font-size:11px;font-weight:700;letter-spacing:0.14em;text-transform:uppercase;color:#c84422;margin-bottom:6px;">${escHtml(eyebrow)}</div>` : ''}
+              ${heading ? `<h1 style="margin:0 0 16px;font-family:Georgia,'Times New Roman',serif;font-size:24px;line-height:1.25;color:#0f3866;">${escHtml(heading)}</h1>` : ''}
+              <div style="font-size:14.5px;line-height:1.65;color:#2c333f;">
+                ${bodyHtml}
+              </div>
+              ${ctaHtml ? `<div style="margin-top:24px;">${ctaHtml}</div>` : ''}
+            </td>
+          </tr>
+          <tr>
+            <td style="background:#faf6ef;padding:18px 28px;border-top:1px solid #ebe4d8;font-size:12px;line-height:1.6;color:#5c626d;">
+              ${footerNote ? `<div style="margin-bottom:8px;">${footerNote}</div>` : ''}
+              <a href="https://dahalsandesh.com.np" style="color:#0f3866;text-decoration:none;font-weight:600;">dahalsandesh.com.np</a>
+              &nbsp;·&nbsp;
+              <a href="mailto:hello@dahalsandesh.com.np" style="color:#0f3866;text-decoration:none;">hello@dahalsandesh.com.np</a>
+              &nbsp;·&nbsp;
+              <a href="https://github.com/dahalsandesh" style="color:#5c626d;text-decoration:none;">GitHub</a>
+              &nbsp;·&nbsp;
+              <a href="https://linkedin.com/in/sandesh-dahal-56b910255/" style="color:#5c626d;text-decoration:none;">LinkedIn</a>
+            </td>
+          </tr>
+        </table>
+      </td>
+    </tr>
+  </table>
+</body>
+</html>`;
+}
+
+function textToEmailHtml(rawText = '') {
+  const parts = String(rawText).split(/\n--\n/);
+  const main = escHtml(parts[0] || '').replace(/\n/g, '<br />');
+  const sig = parts[1]
+    ? `<div style="margin-top:22px;padding-top:14px;border-top:1px solid #ebe4d8;font-size:12.5px;line-height:1.6;color:#5c626d;">${
+        escHtml(parts.slice(1).join('\n--\n'))
+          .replace(/(https?:\/\/[^\s<]+)/g, '<a href="$1" style="color:#0f3866;text-decoration:none;">$1</a>')
+          .replace(/([a-zA-Z0-9._%+-]+@dahalsandesh\.com\.np)/g, '<a href="mailto:$1" style="color:#0f3866;text-decoration:none;">$1</a>')
+          .replace(/\n/g, '<br />')
+      }</div>`
+    : '';
+  return `<div>${main}</div>${sig}`;
+}
+
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
@@ -665,8 +738,52 @@ export default {
         const ctxLine = visitCtx
           ? `\nVisitor context: Ref=${visitCtx.referrer || 'Direct'} · Time=${visitCtx.timeSpentSec || 0}s · Scroll=${visitCtx.maxScrollPct || 0}% · Sections=${(visitCtx.sections || []).join(', ') || 'top'} · Device=${visitCtx.device || 'unknown'}`
           : '';
+        const firstName = name.split(/\s+/)[0] || name;
+
+        const ownerRows = [
+          ['From', `${escHtml(name)} &lt;<a href="mailto:${escHtml(email)}" style="color:#0f3866;text-decoration:none;">${escHtml(email)}</a>&gt;`],
+          ...(phone ? [['WhatsApp / Mobile', `<a href="https://wa.me/${escHtml(phone.replace(/[^0-9]/g, ''))}" style="color:#1b5139;text-decoration:none;font-weight:600;">${escHtml(phone)}</a>`]] : []),
+          ['Topic', escHtml(topic)],
+          ['Location', `${escHtml(loc)} (${escHtml(entry.colo)})`],
+          ...(visitCtx ? [['Journey', `Ref: ${escHtml(visitCtx.referrer || 'Direct')} · ${Number(visitCtx.timeSpentSec) || 0}s · ${Number(visitCtx.maxScrollPct) || 0}% scroll · ${escHtml((visitCtx.sections || []).join(', ') || 'top')}`]] : []),
+        ];
+        const ownerHtml = buildEmailHtml({
+          eyebrow: 'New Portfolio Inquiry',
+          heading: `${topic} — ${name}`,
+          bodyHtml: `
+            <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="font-size:13px;border-collapse:collapse;margin-bottom:18px;">
+              ${ownerRows.map(([k, v]) => `<tr><td style="padding:5px 10px 5px 0;color:#5c626d;font-weight:600;width:130px;vertical-align:top;">${k}</td><td style="padding:5px 0;color:#171a21;">${v}</td></tr>`).join('')}
+            </table>
+            <div style="background:#faf6ef;border-left:3px solid #c84422;border-radius:0 10px 10px 0;padding:14px 16px;font-size:14px;line-height:1.6;color:#171a21;white-space:pre-wrap;">${escHtml(message)}</div>
+          `,
+          ctaHtml: `
+            <a href="https://dahalsandesh.com.np/#admin" style="display:inline-block;background:#0f3866;color:#ffffff;text-decoration:none;font-size:13px;font-weight:600;padding:10px 20px;border-radius:999px;margin-right:8px;">Reply from hello@ (#admin)</a>
+            ${phone ? `<a href="https://wa.me/${escHtml(phone.replace(/[^0-9]/g, ''))}" style="display:inline-block;background:#1b5139;color:#ffffff;text-decoration:none;font-size:13px;font-weight:600;padding:10px 18px;border-radius:999px;">WhatsApp</a>` : ''}
+          `,
+          footerNote: 'Tip: Clicking Reply in Gmail answers the visitor directly.',
+        });
+
+        const visitorHtml = buildEmailHtml({
+          eyebrow: 'Message Received',
+          heading: `Thanks for reaching out, ${firstName}.`,
+          bodyHtml: `
+            <p style="margin:0 0 12px;">I’ve received your note regarding <strong>${escHtml(topic)}</strong> and appreciate you taking the time to connect.</p>
+            <p style="margin:0 0 16px;">I personally read every message and typically reply within <strong>24 hours</strong> (Kathmandu time, NPT — flexible with US, EU &amp; APAC hours).</p>
+            <div style="background:#faf6ef;border:1px solid #ebe4d8;border-radius:10px;padding:14px 16px;margin-top:14px;">
+              <div style="font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:0.12em;color:#5c626d;margin-bottom:6px;">Your message</div>
+              <div style="font-size:13.5px;line-height:1.55;color:#2c333f;white-space:pre-wrap;">${escHtml(message)}</div>
+            </div>
+            <p style="margin:18px 0 0;color:#464c56;">If it’s time-sensitive, simply reply directly to this email.</p>
+          `,
+          ctaHtml: `
+            <a href="https://dahalsandesh.com.np/#interactive" style="display:inline-block;background:#0f3866;color:#ffffff;text-decoration:none;font-size:13px;font-weight:600;padding:10px 20px;border-radius:999px;margin-right:8px;">Explore Live Lab</a>
+            <a href="https://dahalsandesh.com.np/assets/Resume_Sandesh_Dahal.pdf" style="display:inline-block;background:#faf6ef;color:#0f3866;border:1px solid #0f3866;text-decoration:none;font-size:13px;font-weight:600;padding:9px 18px;border-radius:999px;">Download Resume</a>
+          `,
+          footerNote: 'You received this confirmation because you submitted the contact form on dahalsandesh.com.np.',
+        });
+
         await Promise.all([
-          // 1) Alert Sandesh (clicking Reply goes straight to the visitor!)
+          // 1) Branded HTML + text alert to Sandesh
           fetch('https://api.resend.com/emails', {
             method: 'POST',
             headers: resendHeaders,
@@ -676,9 +793,10 @@ export default {
               reply_to: email,
               subject: `[Portfolio] ${topic} — ${name}`,
               text: `New inquiry from dahalsandesh.com.np\n\nName: ${name}\nEmail: ${email}${phone ? `\nWhatsApp / Mobile: ${phone}` : ''}\nTopic: ${topic}\nLocation: ${loc} (${entry.colo})${ctxLine}\n\nMessage:\n${message}`,
+              html: ownerHtml,
             }),
           }).catch(() => null),
-          // 2) Auto-reply to visitor
+          // 2) Branded HTML + text auto-reply to visitor
           fetch('https://api.resend.com/emails', {
             method: 'POST',
             headers: resendHeaders,
@@ -686,8 +804,9 @@ export default {
               from: env.AUTO_REPLY_FROM,
               to: [email],
               reply_to: 'hello@dahalsandesh.com.np',
-              subject: `Thanks for reaching out, ${name}`,
-              text: `Hi ${name},\n\nThanks for your message regarding "${topic}". I've received it and typically reply within 24 hours.\n\nIf it's urgent, you can reply directly to this email.\n\nBest regards,\nSandesh Dahal\nSoftware Engineer & Systems Architect\nhttps://dahalsandesh.com.np`,
+              subject: `Thanks for reaching out, ${firstName}`,
+              text: `Hi ${firstName},\n\nThanks for your message regarding "${topic}". I've received it and typically reply within 24 hours.\n\nYour message:\n"${message}"\n\nIf it's time-sensitive, you can reply directly to this email.\n\nBest regards,\nSandesh Dahal\nSoftware Engineer & Systems Architect\nhttps://dahalsandesh.com.np`,
+              html: visitorHtml,
             }),
           }).catch(() => null),
         ]);
@@ -827,12 +946,19 @@ export default {
           return json({ ok: false, error: 'Recipient email, subject, and message are required.' }, 400, headers);
         }
 
+        const html = buildEmailHtml({
+          eyebrow: inquiryKey ? 'Reply' : 'Message',
+          heading: subject,
+          bodyHtml: textToEmailHtml(text),
+        });
+
         const payload = {
           from: env.AUTO_REPLY_FROM,
           to: [to],
           reply_to: 'hello@dahalsandesh.com.np',
           subject,
           text,
+          html,
           ...(bccSelf && to.toLowerCase() !== 'hello@dahalsandesh.com.np' ? { bcc: ['hello@dahalsandesh.com.np'] } : {}),
         };
 
