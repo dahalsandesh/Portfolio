@@ -19,7 +19,7 @@ export default function Reveal({ children, delay = 0, className = '', y = 22 }) 
           obs.disconnect();
         }
       },
-      { threshold: 0.12, rootMargin: '0px 0px -40px 0px' },
+      { threshold: 0.05, rootMargin: '0px 0px -16px 0px' },
     );
     obs.observe(el);
     return () => obs.disconnect();
@@ -32,7 +32,7 @@ export default function Reveal({ children, delay = 0, className = '', y = 22 }) 
       style={{
         opacity: visible ? 1 : 0,
         transform: visible ? 'translate3d(0, 0, 0)' : `translate3d(0, ${y}px, 0)`,
-        transition: `opacity 0.65s cubic-bezier(0.22, 1, 0.36, 1) ${delay}ms, transform 0.7s cubic-bezier(0.22, 1, 0.36, 1) ${delay}ms`,
+        transition: `opacity 0.45s cubic-bezier(0.22, 1, 0.36, 1) ${delay}ms, transform 0.5s cubic-bezier(0.22, 1, 0.36, 1) ${delay}ms`,
         willChange: visible ? 'auto' : 'opacity, transform',
       }}
     >

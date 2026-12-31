@@ -33,6 +33,9 @@ body {
 }
 .font-mono-tech { font-family: "JetBrains Mono", ui-monospace, monospace; }
 
+.no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+.no-scrollbar::-webkit-scrollbar { display: none; }
+
 .hero-grain::after {
   content: "";
   position: absolute;

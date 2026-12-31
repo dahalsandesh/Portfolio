@@ -1,5 +1,5 @@
 import React, { Suspense, lazy, useEffect, useRef, useState } from 'react';
-import { ArrowUp, ArrowUpRight, Check, ChevronDown, Copy, Download, ExternalLink, Github, Linkedin, Mail, Send, X } from 'lucide-react';
+import { ArrowUp, ArrowUpRight, Check, ChevronDown, Copy, Download, ExternalLink, Github, Linkedin, Mail, Menu, Send, X } from 'lucide-react';
 import { EXPERIENCE, PROFILE, PROJECTS, STACK } from './data/profile.js';
 import InteractiveWorkbench from './components/InteractiveWorkbench.jsx';
 import BeatSandeshLab from './components/BeatSandeshLab.jsx';
@@ -23,6 +23,7 @@ export default function App() {
   const [form, setForm] = useState({ name: '', email: '', phone: '', topic: 'Senior Engineering Role', message: '', website: '' });
   const [formState, setFormState] = useState({ status: 'idle', note: '' });
   const [adminOpen, setAdminOpen] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
   const footTapsRef = useRef({ count: 0, ts: 0 });
 
   useEffect(() => initVisitorAnalytics(), []);
@@ -142,15 +143,15 @@ export default function App() {
   };
 
   return (
-    <div className="min-h-screen bg-[#faf6ef] text-[#171a21]">
+    <div className="min-h-screen overflow-x-clip bg-[#faf6ef] text-[#171a21]">
       {/* Thin scroll-reading progress indicator */}
       <div
         className="fixed left-0 top-0 z-50 h-[3px] bg-[#c84422] transition-[width] duration-75"
         style={{ width: `${progress}%` }}
       />
 
-      {/* Pure, uncluttered Full-bleed Painted Himalayan Hero with subtle scroll parallax */}
-      <section className="relative flex min-h-[580px] flex-col justify-between overflow-hidden bg-[#0f3866] text-[#faf6ef] md:min-h-[100svh] md:max-h-[960px]">
+      {/* Full-bleed Painted Himalayan Hero — full viewport on both mobile and desktop */}
+      <section className="relative flex min-h-[100svh] flex-col justify-between overflow-hidden bg-[#0f3866] text-[#faf6ef] md:max-h-[960px]">
         {hasMuralImg ? (
           <img
             src={PROFILE.mural}
@@ -164,33 +165,86 @@ export default function App() {
         )}
         <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-[#092442]/55 via-[#092442]/10 to-[#092442]/30" />
 
-        <header className="relative z-20 mx-auto flex w-full max-w-6xl items-center justify-between px-6 py-5 lg:px-10">
+        <header className="relative z-30 mx-auto flex w-full max-w-6xl items-center justify-between px-5 py-4 sm:px-6 sm:py-5 lg:px-10">
           <a href="#" className="font-display text-lg font-bold tracking-tight text-white drop-shadow transition hover:opacity-90">
             Sandesh Dahal
           </a>
-          <nav className="flex items-center gap-6 text-sm font-medium text-white drop-shadow">
+          <nav className="flex items-center gap-3 text-sm font-medium text-white drop-shadow sm:gap-6">
             <a href="#work" className="hidden transition hover:opacity-80 sm:inline">Work</a>
             <a href="#interactive" className="hidden transition hover:opacity-80 sm:inline">Lab</a>
             <a href="#experience" className="hidden transition hover:opacity-80 sm:inline">Experience</a>
             <a href="#arena" className="hidden transition hover:opacity-80 sm:inline">Arena</a>
-            <a href="#contact" className="rounded-full bg-[#d94f2a] px-4 py-1.5 text-xs font-semibold text-white shadow transition hover:bg-[#b63d1e]">
+            <a href="#contact" className="rounded-full bg-[#d94f2a] px-3.5 py-1.5 text-xs font-semibold text-white shadow transition hover:bg-[#b63d1e] sm:px-4">
               Contact
             </a>
+            <button
+              type="button"
+              onClick={() => setMenuOpen((v) => !v)}
+              className="inline-flex h-9 w-9 items-center justify-center rounded-full bg-[#092442]/75 text-white ring-1 ring-white/25 backdrop-blur sm:hidden"
+              aria-label={menuOpen ? 'Close navigation menu' : 'Open navigation menu'}
+            >
+              {menuOpen ? <X size={18} /> : <Menu size={18} />}
+            </button>
           </nav>
         </header>
 
+        {/* Mobile thumb-friendly navigation sheet */}
+        {menuOpen && (
+          <div className="fixed inset-0 z-50 flex flex-col bg-[#092442]/98 p-6 text-[#faf6ef] backdrop-blur-md sm:hidden">
+            <div className="flex items-center justify-between">
+              <span className="font-display text-xl font-bold">Sandesh Dahal</span>
+              <button
+                type="button"
+                onClick={() => setMenuOpen(false)}
+                className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-white/10"
+                aria-label="Close menu"
+              >
+                <X size={20} />
+              </button>
+            </div>
+            <div className="mt-8 flex flex-col divide-y divide-white/10 text-lg font-semibold">
+              {[
+                ['#about', 'About'],
+                ['#work', 'Selected Work'],
+                ['#interactive', 'Engineering Lab'],
+                ['#experience', 'Experience'],
+                ['#contact', 'Contact'],
+                ['#arena', 'Can you beat Sandesh?'],
+              ].map(([href, label]) => (
+                <a
+                  key={href}
+                  href={href}
+                  onClick={() => setMenuOpen(false)}
+                  className="flex items-center justify-between py-4 transition hover:text-[#ffd166]"
+                >
+                  <span>{label}</span>
+                  <ArrowUpRight size={18} className="text-white/50" />
+                </a>
+              ))}
+            </div>
+            <a
+              href={PROFILE.resumePath}
+              download
+              onClick={() => setMenuOpen(false)}
+              className="mt-auto inline-flex h-12 items-center justify-center gap-2 rounded-full bg-[#c84422] text-sm font-bold text-white"
+            >
+              <Download size={16} /> Download Resume (PDF)
+            </a>
+          </div>
+        )}
+
         <div
-          className="relative z-10 mx-auto my-auto max-w-2xl px-6 py-8 text-center will-change-transform"
+          className="relative z-10 mx-auto my-auto max-w-2xl px-4 py-6 text-center will-change-transform sm:px-6 sm:py-8"
           style={{
             transform: `translate3d(0, ${Math.min(56, scrollY * -0.1)}px, 0)`,
             opacity: Math.max(0.15, 1 - scrollY / 720),
           }}
         >
-          <div className="rounded-xl bg-[#c84422]/92 px-7 py-7 text-white shadow-2xl backdrop-blur-[2px] sm:px-10 sm:py-8">
-            <p className="text-[11px] font-semibold uppercase tracking-[0.22em] text-white/90">
+          <div className="rounded-xl bg-[#c84422]/92 px-5 py-6 text-white shadow-2xl backdrop-blur-[2px] sm:px-10 sm:py-8">
+            <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-white/90 sm:text-[11px] sm:tracking-[0.22em]">
               Kathmandu{ktmTime ? ` · ${ktmTime}` : ''} · Virtuosway / EeposIT (US)
             </p>
-            <h1 className="font-display mt-2.5 text-3xl font-bold leading-[1.08] tracking-tight sm:text-5xl">
+            <h1 className="font-display mt-2.5 text-[28px] font-bold leading-[1.08] tracking-tight sm:text-5xl">
               Software built for real operations.
             </h1>
             <p className="mx-auto mt-3 max-w-lg text-sm leading-relaxed text-white/90">
@@ -206,11 +260,11 @@ export default function App() {
             </div>
           </div>
         </div>
-        <div className="relative z-10 flex h-10 items-center justify-center pb-4 md:h-14">
+        <div className="relative z-10 flex h-14 items-center justify-center pb-5 md:h-14">
           <a
             href="#about"
             aria-label="Scroll down to about section"
-            className="hidden flex-col items-center gap-1 text-[10px] font-semibold uppercase tracking-[0.22em] text-white/85 drop-shadow transition hover:text-white md:flex"
+            className="flex flex-col items-center gap-1 text-[10px] font-semibold uppercase tracking-[0.22em] text-white/90 drop-shadow transition hover:text-white"
             style={{ opacity: Math.max(0, 1 - scrollY / 160) }}
           >
             <span>Scroll</span>
@@ -219,15 +273,15 @@ export default function App() {
         </div>
       </section>
 
-      <main id="about" className="mx-auto max-w-6xl px-6 lg:px-10">
+      <main id="about" className="mx-auto max-w-6xl px-5 sm:px-6 lg:px-10">
         {/* Clean Open Editorial Intro (no heavy boxed borders) */}
         <Reveal>
-        <section className="grid items-center gap-10 border-b border-[#191c22]/10 py-16 md:grid-cols-12 md:py-24">
+        <section className="grid items-center gap-8 border-b border-[#191c22]/10 py-12 md:grid-cols-12 md:gap-10 md:py-24">
           <div className="md:col-span-4">
             <img
               src={PROFILE.portrait}
               alt="Sandesh Dahal"
-              className="aspect-[4/4.2] w-full max-w-[300px] rounded-2xl object-cover object-top shadow-lg"
+              className="mx-auto aspect-[4/4.2] w-full max-w-[260px] rounded-2xl object-cover object-top shadow-lg md:mx-0 md:max-w-[300px]"
             />
           </div>
           <div className="space-y-5 md:col-span-8">
@@ -446,34 +500,34 @@ export default function App() {
               </div>
             </div>
 
-            <div className="relative pt-14 md:col-span-8 md:pt-12">
+            <div className="relative pt-12 md:col-span-8 md:pt-12">
               <div className="relative">
                 {/* Transparent hand-painted Himalayan red panda resting cleanly on the form edge */}
                 <img
                   src="./assets/images/panda-peek.png"
                   alt="Friendly Himalayan red panda waving hello"
-                  className="pointer-events-none absolute bottom-[calc(100%-6px)] right-5 z-10 w-[132px] select-none sm:right-8 md:w-[156px]"
+                  className="pointer-events-none absolute bottom-[calc(100%-5px)] right-4 z-10 w-[112px] select-none sm:bottom-[calc(100%-6px)] sm:right-8 md:w-[156px]"
                 />
-                <form onSubmit={handleSubmit} className="relative space-y-4 rounded-2xl border border-[#191c22]/10 bg-white p-6 soft-shadow sm:p-8">
+                <form onSubmit={handleSubmit} className="relative space-y-4 rounded-2xl border border-[#191c22]/10 bg-white p-5 soft-shadow sm:p-8">
             <input type="text" name="website" tabIndex={-1} autoComplete="off" value={form.website} onChange={(e) => setForm((f) => ({ ...f, website: e.target.value }))} className="hidden" />
             <div className="grid gap-4 sm:grid-cols-2">
               <label className="block text-xs font-semibold text-[#464c56]">
                 Name
-                <input required value={form.name} onChange={(e) => setForm((f) => ({ ...f, name: e.target.value }))} className="mt-1.5 h-10 w-full rounded-lg border border-[#191c22]/15 bg-[#faf6ef]/50 px-3 text-sm focus:border-[#0f3866] focus:bg-white focus:outline-none" />
+                <input required value={form.name} onChange={(e) => setForm((f) => ({ ...f, name: e.target.value }))} className="mt-1.5 h-11 w-full rounded-lg border border-[#191c22]/15 bg-[#faf6ef]/50 px-3 text-base focus:border-[#0f3866] focus:bg-white focus:outline-none sm:h-10 sm:text-sm" />
               </label>
               <label className="block text-xs font-semibold text-[#464c56]">
                 Email
-                <input type="email" required value={form.email} onChange={(e) => setForm((f) => ({ ...f, email: e.target.value }))} className="mt-1.5 h-10 w-full rounded-lg border border-[#191c22]/15 bg-[#faf6ef]/50 px-3 text-sm focus:border-[#0f3866] focus:bg-white focus:outline-none" />
+                <input type="email" required value={form.email} onChange={(e) => setForm((f) => ({ ...f, email: e.target.value }))} className="mt-1.5 h-11 w-full rounded-lg border border-[#191c22]/15 bg-[#faf6ef]/50 px-3 text-base focus:border-[#0f3866] focus:bg-white focus:outline-none sm:h-10 sm:text-sm" />
               </label>
             </div>
             <div className="grid gap-4 sm:grid-cols-2">
               <label className="block text-xs font-semibold text-[#464c56]">
                 WhatsApp / Mobile <span className="font-normal text-[#5c626d]">(optional)</span>
-                <input type="tel" value={form.phone} onChange={(e) => setForm((f) => ({ ...f, phone: e.target.value }))} placeholder="+977 98XXXXXXXX" className="mt-1.5 h-10 w-full rounded-lg border border-[#191c22]/15 bg-[#faf6ef]/50 px-3 text-sm focus:border-[#0f3866] focus:bg-white focus:outline-none" />
+                <input type="tel" value={form.phone} onChange={(e) => setForm((f) => ({ ...f, phone: e.target.value }))} placeholder="+977 98XXXXXXXX" className="mt-1.5 h-11 w-full rounded-lg border border-[#191c22]/15 bg-[#faf6ef]/50 px-3 text-base focus:border-[#0f3866] focus:bg-white focus:outline-none sm:h-10 sm:text-sm" />
               </label>
               <label className="block text-xs font-semibold text-[#464c56]">
                 Topic
-                <select value={form.topic} onChange={(e) => setForm((f) => ({ ...f, topic: e.target.value }))} className="mt-1.5 h-10 w-full rounded-lg border border-[#191c22]/15 bg-[#faf6ef]/50 px-3 text-sm focus:border-[#0f3866] focus:bg-white focus:outline-none">
+                <select value={form.topic} onChange={(e) => setForm((f) => ({ ...f, topic: e.target.value }))} className="mt-1.5 h-11 w-full rounded-lg border border-[#191c22]/15 bg-[#faf6ef]/50 px-3 text-base focus:border-[#0f3866] focus:bg-white focus:outline-none sm:h-10 sm:text-sm">
                   <option>Senior Engineering Role</option>
                   <option>Architecture / Contract Consulting</option>
                   <option>Production Bug Fix</option>
@@ -483,7 +537,7 @@ export default function App() {
             </div>
             <label className="block text-xs font-semibold text-[#464c56]">
               Message
-              <textarea rows={4} required value={form.message} onChange={(e) => setForm((f) => ({ ...f, message: e.target.value }))} placeholder="A short note about what you’re building or hiring for…" className="mt-1.5 w-full rounded-lg border border-[#191c22]/15 bg-[#faf6ef]/50 p-3 text-sm focus:border-[#0f3866] focus:bg-white focus:outline-none" />
+              <textarea rows={4} required value={form.message} onChange={(e) => setForm((f) => ({ ...f, message: e.target.value }))} placeholder="A short note about what you’re building or hiring for…" className="mt-1.5 w-full rounded-lg border border-[#191c22]/15 bg-[#faf6ef]/50 p-3 text-base focus:border-[#0f3866] focus:bg-white focus:outline-none sm:text-sm" />
             </label>
             <button type="submit" disabled={formState.status === 'sending'} className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-full bg-[#0f3866] text-sm font-semibold text-white transition hover:bg-[#092442] disabled:opacity-60">
               <Send size={15} /> {formState.status === 'sending' ? 'Sending…' : 'Send Message'}
@@ -514,7 +568,7 @@ export default function App() {
         </section>
       </main>
 
-      <footer className="border-t border-[#191c22]/10 bg-[#f2ebe0] py-7 text-center text-xs text-[#5c626d]">
+      <footer className="border-t border-[#191c22]/10 bg-[#f2ebe0] pb-20 pt-7 text-center text-xs text-[#5c626d] sm:py-7">
         <span onClick={handleFooterTap} className="select-none">© {new Date().getFullYear()} {PROFILE.name}</span> · Kathmandu, Nepal
       </footer>
 

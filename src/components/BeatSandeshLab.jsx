@@ -663,14 +663,14 @@ export default function BeatSandeshLab() {
 
   return (
     <div className="overflow-hidden rounded-2xl border-2 border-[#0f3866] bg-[#fffcf6] shadow-2xl">
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b-2 border-[#0f3866] bg-[#0f3866] px-4 py-3 text-white sm:px-6">
-        <div className="flex flex-wrap gap-1.5">
+      <div className="flex flex-col gap-2.5 border-b-2 border-[#0f3866] bg-[#0f3866] px-3 py-3 text-white sm:flex-row sm:flex-wrap sm:items-center sm:justify-between sm:px-6">
+        <div className="no-scrollbar flex flex-nowrap gap-1.5 overflow-x-auto">
           {games.map(([id, label]) => (
             <button
               key={id}
               type="button"
               onClick={() => setGame(id)}
-              className={`rounded-full px-4 py-1.5 text-xs font-bold transition ${
+              className={`shrink-0 whitespace-nowrap rounded-full px-3.5 py-1.5 text-xs font-bold transition sm:px-4 ${
                 game === id ? 'bg-[#c84422] text-white shadow' : 'bg-white/10 text-white/85 hover:bg-white/20'
               }`}
             >
@@ -707,7 +707,7 @@ export default function BeatSandeshLab() {
         </div>
       )}
 
-      <div className="p-6 sm:p-8">
+      <div className="p-4 sm:p-8">
         {game === 'pong' && <PacketPongDuel onScore={setGlobalStats} soundOn={soundOn} showAlgo={showAlgo} />}
         {game === 'dash' && <PacketDashDuel onScore={setGlobalStats} soundOn={soundOn} showAlgo={showAlgo} />}
         {game === 'ttt' && <QuickTicTacToe onScore={setGlobalStats} soundOn={soundOn} showAlgo={showAlgo} />}

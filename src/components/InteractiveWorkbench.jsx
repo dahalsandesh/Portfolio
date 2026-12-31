@@ -78,20 +78,20 @@ function ConcurrencyLab() {
             <span className="font-mono-tech">{accepted} × 201 · {events.length - accepted} × 409</span>
           </div>
 
-          <div className="space-y-1.5 rounded-xl border border-[#171a21]/10 bg-[#092442] p-4 font-mono-tech text-[11px] text-[#faf6ef]">
+          <div className="space-y-2 rounded-xl border border-[#171a21]/10 bg-[#092442] p-3.5 font-mono-tech text-[11px] text-[#faf6ef] sm:p-4">
             {events.map((ev) => (
-              <div key={ev.id} className="grid grid-cols-12 items-center gap-2">
-                <span className="col-span-2 text-white/75">{ev.user}</span>
-                <div className="col-span-4 h-2.5 rounded bg-white/10 relative overflow-hidden">
+              <div key={ev.id} className="grid grid-cols-12 items-center gap-x-2 gap-y-1">
+                <span className="col-span-3 text-white/75 sm:col-span-2">{ev.user}</span>
+                <div className="relative col-span-6 h-2.5 overflow-hidden rounded bg-white/10 sm:col-span-4">
                   <div
-                    className={`absolute top-0 bottom-0 rounded ${ev.status === 201 ? (accepted > 1 ? 'bg-rose-500' : 'bg-emerald-400') : 'bg-amber-400/70'}`}
+                    className={`absolute bottom-0 top-0 rounded ${ev.status === 201 ? (accepted > 1 ? 'bg-rose-500' : 'bg-emerald-400') : 'bg-amber-400/70'}`}
                     style={{ left: `${ev.startMs * 1.4}%`, width: `${Math.max(12, (ev.endMs - ev.startMs) * 1.3)}%` }}
                   />
                 </div>
-                <span className={`col-span-2 font-bold ${ev.status === 201 ? (accepted > 1 ? 'text-rose-400' : 'text-emerald-300') : 'text-amber-300'}`}>
-                  HTTP {ev.status}
+                <span className={`col-span-3 text-right font-bold sm:col-span-2 sm:text-left ${ev.status === 201 ? (accepted > 1 ? 'text-rose-400' : 'text-emerald-300') : 'text-amber-300'}`}>
+                  {ev.status}
                 </span>
-                <span className="col-span-4 truncate text-right text-white/65">{ev.note}</span>
+                <span className="col-span-12 truncate text-[10px] text-white/60 sm:col-span-4 sm:text-right sm:text-[11px] sm:text-white/65">{ev.note}</span>
               </div>
             ))}
           </div>
@@ -423,13 +423,13 @@ export default function InteractiveWorkbench() {
 
   return (
     <div className="overflow-hidden rounded-2xl border border-[#171a21]/10 bg-white soft-shadow">
-      <div className="flex flex-wrap gap-1 border-b border-[#171a21]/10 bg-[#f6f0e5] px-4 py-2.5 sm:px-6">
+      <div className="no-scrollbar flex flex-nowrap gap-1.5 overflow-x-auto border-b border-[#171a21]/10 bg-[#f6f0e5] px-3 py-2.5 sm:flex-wrap sm:px-6">
         {tabs.map(([id, label, Icon]) => (
           <button
             key={id}
             type="button"
             onClick={() => setTab(id)}
-            className={`inline-flex items-center gap-1.5 rounded-lg px-3.5 py-2 text-xs font-semibold transition ${
+            className={`inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg px-3 py-2 text-xs font-semibold transition sm:px-3.5 ${
               tab === id ? 'bg-white text-[#0f3866] shadow-sm ring-1 ring-[#171a21]/10' : 'text-[#565d68] hover:text-[#171a21]'
             }`}
           >
@@ -438,7 +438,7 @@ export default function InteractiveWorkbench() {
         ))}
       </div>
 
-      <div className="p-6 sm:p-8">
+      <div className="p-4 sm:p-8">
         {tab === 'concurrency' && <ConcurrencyLab />}
         {tab === 'shifts' && <ShiftSolverLab />}
         {tab === 'rls' && <RlsSecurityLab />}
