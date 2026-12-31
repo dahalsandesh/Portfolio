@@ -787,11 +787,12 @@ export default {
               <p style="margin:10px auto 0;font-size:14.5px;line-height:1.55;color:#464c56;max-width:340px;">
                 Thanks for reaching out. I’ll reply personally within <strong>24 hours</strong>.
               </p>
-              <div style="margin:22px 0 0;">
-                <a href="https://dahalsandesh.com.np" style="display:inline-block;background:#0f3866;color:#ffffff;text-decoration:none;font-size:13px;font-weight:600;padding:10px 22px;border-radius:999px;margin:0 4px 6px;">Visit Portfolio</a>
-                <a href="https://dahalsandesh.com.np/assets/Resume_Sandesh_Dahal.pdf" style="display:inline-block;background:#ffffff;color:#0f3866;border:1px solid #cbd5e1;text-decoration:none;font-size:13px;font-weight:600;padding:9px 18px;border-radius:999px;margin:0 4px 6px;">Resume PDF</a>
-              </div>
-              <p style="margin:18px 0 0;font-size:11px;line-height:1.5;color:#7a828e;">
+              <p style="margin:18px 0 0;font-size:12px;color:#5c626d;">
+                <a href="https://dahalsandesh.com.np" style="color:#0f3866;text-decoration:underline;font-weight:600;">Visit portfolio</a>
+                &nbsp;·&nbsp;
+                <a href="https://dahalsandesh.com.np/assets/Resume_Sandesh_Dahal.pdf" style="color:#0f3866;text-decoration:underline;font-weight:600;">Download resume (PDF)</a>
+              </p>
+              <p style="margin:12px 0 0;font-size:11px;line-height:1.5;color:#7a828e;">
                 Topic: ${escHtml(topic)} · Automated confirmation — feel free to reply directly to add details.
               </p>
             </td>
