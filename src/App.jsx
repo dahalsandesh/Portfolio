@@ -616,7 +616,7 @@ export default function App() {
                     Retro &amp; multiplayer browser games.
                   </h2>
                   <p className="max-w-lg text-sm leading-relaxed text-zinc-300">
-                    31 browser games — Bagchal, Block Drop, Minimax AI, and real-time rooms for up to 30+ players.
+                    36 browser games — Bagchal, Block Drop, Minimax AI, and real-time rooms for up to 30+ players.
                   </p>
                   <a
                     href="https://play.dahalsandesh.com.np"
