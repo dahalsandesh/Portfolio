@@ -2,7 +2,6 @@ import React, { Suspense, lazy, useEffect, useRef, useState } from 'react';
 import { ArrowUp, ArrowUpRight, Check, ChevronDown, Copy, Download, ExternalLink, Github, Linkedin, Mail, Menu, Send, X } from 'lucide-react';
 import { EXPERIENCE, PROFILE, PROJECTS, STACK } from './data/profile.js';
 import InteractiveWorkbench from './components/InteractiveWorkbench.jsx';
-import BeatSandeshLab from './components/BeatSandeshLab.jsx';
 import HimalayaMural from './components/HimalayaMural.jsx';
 import HimalayanCompanion from './components/HimalayanCompanion.jsx';
 import Reveal from './components/Reveal.jsx';
@@ -219,7 +218,7 @@ export default function App() {
                 ['#interactive', 'Engineering Lab'],
                 ['#experience', 'Experience'],
                 ['#contact', 'Contact'],
-                ['#arena', 'Can you beat Sandesh?'],
+                ['#arena', 'Play Arcade'],
               ].map(([href, label]) => (
                 <a
                   key={href}
@@ -606,17 +605,49 @@ export default function App() {
           </div>
         </section>
 
-        {/* Dedicated Beat Sandesh Fun Arena — playful bonus right above footer */}
+        {/* Play Arcade link card — all games now live in one dedicated real-time arcade app */}
         <section id="arena" className="py-16 md:py-24">
           <Reveal>
-          <div className="mb-10 flex flex-wrap items-end justify-between gap-4">
-            <div className="max-w-xl">
-              <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#d94f2a]">One last thing</p>
-              <h2 className="font-display mt-2 text-3xl font-bold text-[#0f3866] sm:text-4xl">Can you beat Sandesh?</h2>
-              <p className="mt-2 text-sm text-[#5c626d]">Three fast mini-games with sound &amp; toggleable algorithm overlays — Pong, Sky Race (real gravity!), and Tic-Tac-Toe. Fair warning: I never lose.</p>
+            <div className="overflow-hidden rounded-3xl border border-[#191c22]/10 bg-[#0f1714] p-6 text-white shadow-xl sm:p-10">
+              <div className="grid items-center gap-8 lg:grid-cols-12">
+                <div className="space-y-4 lg:col-span-7">
+                  <p className="text-xs font-semibold uppercase tracking-[0.2em] text-emerald-400">Side Project · Real-Time Systems</p>
+                  <h2 className="font-display text-3xl font-bold leading-tight text-white sm:text-4xl">
+                    All my games now live in Play Arcade
+                  </h2>
+                  <p className="max-w-xl text-sm leading-relaxed text-zinc-300">
+                    Instead of crowding this portfolio, I moved everything into a dedicated zero-signup arcade — <strong className="text-white">31 retro CRT &amp; party games</strong> including alpha-beta Minimax <strong className="text-white">Tic-Tac-Toe &amp; Bagchal</strong>, plus <strong className="text-white">10–30+ player WebSocket rooms</strong> powered by Cloudflare Durable Objects.
+                  </p>
+                  <a
+                    href="https://play.dahalsandesh.com.np"
+                    target="_blank"
+                    rel="noreferrer"
+                    className="inline-flex items-center gap-2 rounded-full bg-[#d94f2a] px-6 py-3 text-sm font-bold text-white transition hover:bg-[#c04221]"
+                  >
+                    Open Play Arcade <ArrowUpRight size={16} />
+                  </a>
+                </div>
+                <div className="grid grid-cols-4 gap-2.5 sm:gap-3 lg:col-span-5">
+                  {[
+                    ['block-drop', 'Block Drop'],
+                    ['space-defender', 'Space Defender'],
+                    ['bagchal', 'Bagchal'],
+                    ['retro-pong', 'Retro Pong'],
+                  ].map(([slug, label]) => (
+                    <a
+                      key={slug}
+                      href="https://play.dahalsandesh.com.np"
+                      target="_blank"
+                      rel="noreferrer"
+                      className="group overflow-hidden rounded-2xl border border-white/10 bg-black/30 transition hover:-translate-y-1 hover:ring-2 hover:ring-emerald-400"
+                      title={label}
+                    >
+                      <img src={`/arcade/${slug}.webp`} alt={label} className="aspect-square w-full object-cover" loading="lazy" />
+                    </a>
+                  ))}
+                </div>
+              </div>
             </div>
-          </div>
-          <BeatSandeshLab />
           </Reveal>
         </section>
       </main>
