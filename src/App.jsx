@@ -7,6 +7,7 @@ import HimalayaMural from './components/HimalayaMural.jsx';
 import HimalayanCompanion from './components/HimalayanCompanion.jsx';
 import Reveal from './components/Reveal.jsx';
 import { PORTFOLIO_API } from './data/api.js';
+import { getSessionId, initVisitorAnalytics } from './lib/analytics.js';
 
 const CONTACT_API = PORTFOLIO_API;
 
@@ -19,6 +20,8 @@ export default function App() {
   const [progress, setProgress] = useState(0);
   const [form, setForm] = useState({ name: '', email: '', phone: '', topic: 'Senior Engineering Role', message: '', website: '' });
   const [formState, setFormState] = useState({ status: 'idle', note: '' });
+
+  useEffect(() => initVisitorAnalytics(), []);
 
   useEffect(() => {
     let raf = 0;
@@ -93,7 +96,7 @@ export default function App() {
       const res = await fetch(`${CONTACT_API.replace(/\/+$/, '')}/api/contact`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(form),
+        body: JSON.stringify({ ...form, sessionId: getSessionId() }),
       });
       const json = await res.json();
       if (!res.ok || !json.ok) throw new Error(json.error || 'Could not send message.');
