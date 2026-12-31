@@ -9,30 +9,49 @@ export function getSessionId() {
   return currentSessionId;
 }
 
-export function trackResumeDownload() {
-  if (typeof window === 'undefined') return;
-  const payload = JSON.stringify({ sessionId: getSessionId(), type: 'resume_download' });
-  const url = `${PORTFOLIO_API}/api/analytics/event`;
+// Use text/plain Blob with sendBeacon so browsers NEVER trigger a CORS preflight
+// (application/json preflights get cancelled during pagehide/tab unload!)
+function postBeacon(url, obj) {
+  const payload = JSON.stringify(obj);
   if (navigator.sendBeacon) {
-    navigator.sendBeacon(url, new Blob([payload], { type: 'application/json' }));
-  } else {
-    fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: payload, keepalive: true }).catch(() => {});
+    const ok = navigator.sendBeacon(url, new Blob([payload], { type: 'text/plain;charset=UTF-8' }));
+    if (ok) return;
   }
+  fetch(url, {
+    method: 'POST',
+    headers: { 'Content-Type': 'text/plain;charset=UTF-8' },
+    body: payload,
+    keepalive: true,
+  }).catch(() => {});
 }
 
-// Privacy-friendly, zero-cookie first-party analytics (2 requests max per visit: load + pagehide)
+export function trackResumeDownload() {
+  if (typeof window === 'undefined') return;
+  postBeacon(`${PORTFOLIO_API}/api/analytics/event`, {
+    sessionId: getSessionId(),
+    type: 'resume_download',
+  });
+}
+
+// Privacy-friendly, zero-cookie first-party analytics with accurate active engaged time
 export function initVisitorAnalytics() {
   if (typeof window === 'undefined') return () => {};
   const sid = getSessionId();
-  const startedAt = Date.now();
+  let activeMs = 0;
+  let visibleSince = document.visibilityState === 'visible' ? Date.now() : 0;
   let maxScrollPct = 0;
   const seenSections = new Set();
-  let pulsed = false;
+  let lastSentKey = '';
+
+  const getActiveSec = () => {
+    const extra = visibleSince ? Date.now() - visibleSince : 0;
+    return Math.min(3600, Math.round((activeMs + extra) / 1000));
+  };
 
   // 1. Initial visit log (location/device/browser/OS parsed at Cloudflare edge)
   fetch(`${PORTFOLIO_API}/api/analytics/visit`, {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
+    headers: { 'Content-Type': 'text/plain;charset=UTF-8' },
     body: JSON.stringify({
       sessionId: sid,
       referrer: document.referrer || '',
@@ -59,7 +78,7 @@ export function initVisitorAnalytics() {
           if (e.isIntersecting && e.target.id) seenSections.add(e.target.id);
         }
       },
-      { threshold: 0.2 },
+      { threshold: 0.15 },
     );
     ids.forEach((id) => {
       const el = document.getElementById(id);
@@ -67,34 +86,57 @@ export function initVisitorAnalytics() {
     });
   }
 
-  const sendPulse = () => {
-    if (pulsed) return;
-    pulsed = true;
-    const payload = JSON.stringify({
+  const sendPulse = (force = false) => {
+    onScroll();
+    const timeSpentSec = getActiveSec();
+    const sections = [...seenSections];
+    const sig = `${Math.floor(timeSpentSec / 5)}-${maxScrollPct}-${sections.length}`;
+    if (!force && sig === lastSentKey) return;
+    if (timeSpentSec < 1 && maxScrollPct === 0 && sections.length === 0) return;
+    lastSentKey = sig;
+    postBeacon(`${PORTFOLIO_API}/api/analytics/pulse`, {
       sessionId: sid,
-      timeSpentSec: Math.round((Date.now() - startedAt) / 1000),
+      timeSpentSec,
       maxScrollPct,
-      sections: [...seenSections],
+      sections,
     });
-    const url = `${PORTFOLIO_API}/api/analytics/pulse`;
-    if (navigator.sendBeacon) {
-      navigator.sendBeacon(url, new Blob([payload], { type: 'application/json' }));
-    } else {
-      fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: payload, keepalive: true }).catch(() => {});
-    }
   };
 
   const onVisibility = () => {
-    if (document.visibilityState === 'hidden') sendPulse();
+    if (document.visibilityState === 'hidden') {
+      if (visibleSince) {
+        activeMs += Date.now() - visibleSince;
+        visibleSince = 0;
+      }
+      sendPulse(true);
+    } else if (!visibleSince) {
+      visibleSince = Date.now();
+    }
   };
 
+  const onPageHide = () => {
+    if (visibleSince) {
+      activeMs += Date.now() - visibleSince;
+      visibleSince = 0;
+    }
+    sendPulse(true);
+  };
+
+  // Capture initial scroll position & send first heartbeat at 10s (handles mobile swipe-close!)
+  const initTimer = setTimeout(() => { onScroll(); sendPulse(false); }, 10000);
+  const beatTimer = setInterval(() => {
+    if (document.visibilityState === 'visible') sendPulse(false);
+  }, 30000);
+
   window.addEventListener('scroll', onScroll, { passive: true });
-  window.addEventListener('pagehide', sendPulse);
+  window.addEventListener('pagehide', onPageHide);
   document.addEventListener('visibilitychange', onVisibility);
 
   return () => {
+    clearTimeout(initTimer);
+    clearInterval(beatTimer);
     window.removeEventListener('scroll', onScroll);
-    window.removeEventListener('pagehide', sendPulse);
+    window.removeEventListener('pagehide', onPageHide);
     document.removeEventListener('visibilitychange', onVisibility);
     if (observer) observer.disconnect();
   };

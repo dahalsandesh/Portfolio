@@ -1031,7 +1031,9 @@ export default {
         const byDevice = {};
         const bySection = {};
         let totalTime = 0;
+        let engagedCount = 0;
         let totalScroll = 0;
+        let scrollCount = 0;
 
         for (const v of visits) {
           const c = v.country || 'Unknown';
@@ -1040,8 +1042,16 @@ export default {
           byReferrer[r] = (byReferrer[r] || 0) + 1;
           const d = v.device || 'unknown';
           byDevice[d] = (byDevice[d] || 0) + 1;
-          totalTime += Number(v.timeSpentSec) || 0;
-          totalScroll += Number(v.maxScrollPct) || 0;
+          const t = Number(v.timeSpentSec) || 0;
+          if (t > 0) {
+            totalTime += t;
+            engagedCount += 1;
+          }
+          const sc = Number(v.maxScrollPct) || 0;
+          if (sc > 0) {
+            totalScroll += sc;
+            scrollCount += 1;
+          }
           for (const sec of v.sections || []) {
             bySection[sec] = (bySection[sec] || 0) + 1;
           }
@@ -1053,9 +1063,10 @@ export default {
             ok: true,
             summary: {
               totalVisits: visits.length,
+              engagedVisits: engagedCount,
               uniqueCountries: Object.keys(byCountry).length,
-              avgTimeSec: visits.length ? Math.round(totalTime / visits.length) : 0,
-              avgScrollPct: visits.length ? Math.round(totalScroll / visits.length) : 0,
+              avgTimeSec: engagedCount ? Math.round(totalTime / engagedCount) : 0,
+              avgScrollPct: scrollCount ? Math.round(totalScroll / scrollCount) : 0,
               resumeDownloads,
               byCountry,
               byReferrer,

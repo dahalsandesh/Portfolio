@@ -605,18 +605,18 @@ export default function App() {
           </div>
         </section>
 
-        {/* Play Arcade link card — all games now live in one dedicated real-time arcade app */}
+        {/* Play Arcade showcase card */}
         <section id="arena" className="py-16 md:py-24">
           <Reveal>
             <div className="overflow-hidden rounded-3xl border border-[#191c22]/10 bg-[#0f1714] p-6 text-white shadow-xl sm:p-10">
               <div className="grid items-center gap-8 lg:grid-cols-12">
                 <div className="space-y-4 lg:col-span-7">
-                  <p className="text-xs font-semibold uppercase tracking-[0.2em] text-emerald-400">Side Project · Real-Time Systems</p>
+                  <p className="text-xs font-semibold uppercase tracking-[0.2em] text-emerald-400">Play Arcade</p>
                   <h2 className="font-display text-3xl font-bold leading-tight text-white sm:text-4xl">
-                    All my games now live in Play Arcade
+                    Retro &amp; multiplayer browser games.
                   </h2>
-                  <p className="max-w-xl text-sm leading-relaxed text-zinc-300">
-                    Instead of crowding this portfolio, I moved everything into a dedicated zero-signup arcade — <strong className="text-white">31 retro CRT &amp; party games</strong> including alpha-beta Minimax <strong className="text-white">Tic-Tac-Toe &amp; Bagchal</strong>, plus <strong className="text-white">10–30+ player WebSocket rooms</strong> powered by Cloudflare Durable Objects.
+                  <p className="max-w-lg text-sm leading-relaxed text-zinc-300">
+                    31 browser games — Bagchal, Block Drop, Minimax AI, and real-time rooms for up to 30+ players.
                   </p>
                   <a
                     href="https://play.dahalsandesh.com.np"
@@ -624,7 +624,7 @@ export default function App() {
                     rel="noreferrer"
                     className="inline-flex items-center gap-2 rounded-full bg-[#d94f2a] px-6 py-3 text-sm font-bold text-white transition hover:bg-[#c04221]"
                   >
-                    Open Play Arcade <ArrowUpRight size={16} />
+                    Play now <ArrowUpRight size={16} />
                   </a>
                 </div>
                 <div className="grid grid-cols-4 gap-2.5 sm:gap-3 lg:col-span-5">
