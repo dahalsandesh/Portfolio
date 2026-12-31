@@ -808,6 +808,62 @@ export default {
         return json({ ok: true, deleted: key }, 200, headers);
       }
 
+      // Send email or reply directly as hello@dahalsandesh.com.np via Resend
+      if (path === '/api/admin/send-email' && request.method === 'POST') {
+        if (!env.RESEND_API_KEY || !env.AUTO_REPLY_FROM) {
+          return json({ ok: false, error: 'Resend secrets not configured on Worker.' }, 500, headers);
+        }
+        let body = {};
+        try { body = await request.json(); } catch { return json({ ok: false, error: 'Invalid JSON' }, 400, headers); }
+        const to = String(body.to || '').trim();
+        const subject = String(body.subject || '').trim().slice(0, 180);
+        const text = String(body.text || '').trim().slice(0, 6000);
+        const bccSelf = Boolean(body.bccSelf);
+        const inquiryKey = String(body.inquiryKey || '');
+
+        if (!to.includes('@') || !subject || !text) {
+          return json({ ok: false, error: 'Recipient email, subject, and message are required.' }, 400, headers);
+        }
+
+        const payload = {
+          from: env.AUTO_REPLY_FROM,
+          to: [to],
+          reply_to: 'hello@dahalsandesh.com.np',
+          subject,
+          text,
+          ...(bccSelf && to.toLowerCase() !== 'hello@dahalsandesh.com.np' ? { bcc: ['hello@dahalsandesh.com.np'] } : {}),
+        };
+
+        const res = await fetch('https://api.resend.com/emails', {
+          method: 'POST',
+          headers: {
+            Authorization: `Bearer ${env.RESEND_API_KEY}`,
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify(payload),
+        });
+        const out = await res.json().catch(() => ({}));
+        if (!res.ok) {
+          return json({ ok: false, error: out.message || `Resend returned HTTP ${res.status}` }, 502, headers);
+        }
+
+        // Persist reply history on the inquiry record inside KV
+        const sentAt = new Date().toISOString();
+        if (inquiryKey && inquiryKey.startsWith('msg:') && env.PORTFOLIO_KV) {
+          const raw = await env.PORTFOLIO_KV.get(inquiryKey);
+          if (raw) {
+            try {
+              const record = JSON.parse(raw);
+              record.replies = [...(record.replies || []), { id: out.id || crypto.randomUUID(), to, subject, text, sentAt }];
+              record.repliedAt = sentAt;
+              await env.PORTFOLIO_KV.put(inquiryKey, JSON.stringify(record), { expirationTtl: 60 * 60 * 24 * 180 });
+            } catch { /* ignore */ }
+          }
+        }
+
+        return json({ ok: true, id: out.id || null, sentAt }, 200, headers);
+      }
+
       if (path === '/api/admin/analytics' && request.method === 'GET') {
         const visits = await listPrefixJson(env, 'visit:', 100);
         const byCountry = {};

@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
-import { BarChart3, Inbox, Lock, LogOut, RefreshCw, ShieldCheck, Trash2, X } from 'lucide-react';
+import { BarChart3, CheckCircle2, Inbox, Lock, LogOut, MailPlus, RefreshCw, Reply, ShieldCheck, Trash2, X } from 'lucide-react';
 import { PORTFOLIO_API } from '../data/api.js';
+import AdminMailComposer from './AdminMailComposer.jsx';
 
 const TOKEN_KEY = 'sd_admin_jwt';
 const fmtTime = (s) => (s ? new Date(s).toLocaleString() : '—');
@@ -49,6 +50,8 @@ export default function AdminModal({ open, onClose }) {
   const [totpInfo, setTotpInfo] = useState({ totpEnabled: false, totpSecret: '', otpauth: '', qr: '' });
   const [verifyCode, setVerifyCode] = useState('');
   const [secMsg, setSecMsg] = useState('');
+  const [replyKey, setReplyKey] = useState('');
+  const [composeNew, setComposeNew] = useState(false);
 
   const authHdr = (tk = token) => ({ Authorization: `Bearer ${tk}`, 'Content-Type': 'application/json' });
 
@@ -294,6 +297,27 @@ export default function AdminModal({ open, onClose }) {
             )
           ) : tab === 'inbox' ? (
             <div className="space-y-3">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div className="text-xs font-semibold text-[#5c626d]">
+                  Sending as <span className="font-mono-tech text-[#0f3866]">hello@dahalsandesh.com.np</span>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => { setComposeNew((v) => !v); setReplyKey(''); }}
+                  className="inline-flex items-center gap-1.5 rounded-full bg-[#0f3866] px-3.5 py-1.5 text-xs font-bold text-white hover:bg-[#092442]"
+                >
+                  <MailPlus size={13} /> New Email
+                </button>
+              </div>
+
+              {composeNew && (
+                <AdminMailComposer
+                  token={token}
+                  onCancel={() => setComposeNew(false)}
+                  onSent={() => { setComposeNew(false); loadData(); }}
+                />
+              )}
+
               {inquiries.length === 0 ? (
                 <div className="rounded-xl border border-[#191c22]/10 bg-white p-10 text-center text-sm text-[#5c626d]">
                   No contact messages yet.
@@ -306,15 +330,24 @@ export default function AdminModal({ open, onClose }) {
                         <div className="flex flex-wrap items-center gap-2">
                           <strong className="text-sm text-[#0f3866]">{m.name}</strong>
                           <span className="rounded-full bg-[#f2ebe0] px-2.5 py-0.5 text-[10px] font-bold text-[#0f3866]">{m.topic}</span>
+                          {m.replies?.length > 0 && (
+                            <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2 py-0.5 text-[10px] font-bold text-emerald-700">
+                              <CheckCircle2 size={10} /> Replied ({m.replies.length})
+                            </span>
+                          )}
                         </div>
                         <div className="mt-0.5 text-xs text-[#5c626d]">
                           {m.email}{m.phone ? ` · ${m.phone}` : ''}
                         </div>
                       </div>
                       <div className="flex flex-wrap gap-1.5">
-                        <a href={`mailto:${m.email}?subject=${encodeURIComponent(`Re: ${m.topic}`)}`} className="rounded-lg bg-[#f2ebe0] px-2.5 py-1 text-[11px] font-semibold text-[#0f3866] hover:bg-[#e5dac8]">
-                          Reply
-                        </a>
+                        <button
+                          type="button"
+                          onClick={() => { setComposeNew(false); setReplyKey((k) => (k === m._key ? '' : m._key)); }}
+                          className="inline-flex items-center gap-1 rounded-lg bg-[#0f3866] px-2.5 py-1 text-[11px] font-semibold text-white hover:bg-[#092442]"
+                        >
+                          <Reply size={11} /> Reply
+                        </button>
                         {m.phone && (
                           <a target="_blank" rel="noreferrer" href={`https://wa.me/${String(m.phone).replace(/[^0-9]/g, '')}`} className="rounded-lg bg-emerald-50 px-2.5 py-1 text-[11px] font-semibold text-emerald-800 hover:bg-emerald-100">
                             WhatsApp
@@ -330,6 +363,31 @@ export default function AdminModal({ open, onClose }) {
                       {fmtTime(m.createdAt)} · {[m.city, m.country].filter(Boolean).join(', ')} ({m.colo})
                       {m.visit && ` · Ref: ${m.visit.referrer} · Spent: ${fmtDur(m.visit.timeSpentSec)} · Scroll: ${m.visit.maxScrollPct || 0}% · Viewed: ${(m.visit.sections || []).join(', ') || 'top'}`}
                     </div>
+
+                    {m.replies?.length > 0 && (
+                      <details className="mt-2.5 rounded-lg bg-[#faf6ef] px-3 py-2 text-xs">
+                        <summary className="cursor-pointer font-semibold text-[#0f3866]">
+                          View sent {m.replies.length === 1 ? 'reply' : `replies (${m.replies.length})`}
+                        </summary>
+                        <div className="mt-2 space-y-2 border-t border-[#191c22]/10 pt-2">
+                          {m.replies.map((r) => (
+                            <div key={r.id || r.sentAt}>
+                              <div className="font-mono-tech text-[10px] text-[#5c626d]">{fmtTime(r.sentAt)} · {r.subject}</div>
+                              <p className="mt-0.5 whitespace-pre-wrap text-[#191c22]">{r.text}</p>
+                            </div>
+                          ))}
+                        </div>
+                      </details>
+                    )}
+
+                    {replyKey === m._key && (
+                      <AdminMailComposer
+                        token={token}
+                        inquiry={m}
+                        onCancel={() => setReplyKey('')}
+                        onSent={() => { setReplyKey(''); loadData(); }}
+                      />
+                    )}
                   </div>
                 ))
               )}
