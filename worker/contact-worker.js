@@ -784,7 +784,7 @@ export default {
               <h1 style="margin:0;font-family:Georgia,'Times New Roman',serif;font-size:24px;line-height:1.25;color:#0f3866;">
                 Got your message, ${escHtml(firstName)}.
               </h1>
-              <p style="margin:10px 0 0;font-size:14.5px;line-height:1.55;color:#464c56;max-width:340px;">
+              <p style="margin:10px auto 0;font-size:14.5px;line-height:1.55;color:#464c56;max-width:340px;">
                 Thanks for reaching out. I’ll reply personally within <strong>24 hours</strong>.
               </p>
               <div style="margin:22px 0 0;">
