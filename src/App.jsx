@@ -222,14 +222,19 @@ export default function App() {
                 </a>
               ))}
             </div>
-            <a
-              href={PROFILE.resumePath}
-              download
-              onClick={() => setMenuOpen(false)}
-              className="mt-auto inline-flex h-12 items-center justify-center gap-2 rounded-full bg-[#c84422] text-sm font-bold text-white"
-            >
-              <Download size={16} /> Download Resume (PDF)
-            </a>
+            <div className="mt-auto space-y-3 pt-4">
+              <div className="rounded-xl bg-white/10 px-4 py-2.5 text-xs text-white/85">
+                Kathmandu, Nepal{ktmTime ? ` · ${ktmTime}` : ''} · Virtuosway / EeposIT (US)
+              </div>
+              <a
+                href={PROFILE.resumePath}
+                download
+                onClick={() => setMenuOpen(false)}
+                className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-full bg-[#c84422] text-sm font-bold text-white"
+              >
+                <Download size={16} /> Download Resume (PDF)
+              </a>
+            </div>
           </div>
         )}
 
@@ -434,22 +439,22 @@ export default function App() {
           ))}
         </section>
 
-        {/* Contact Section — full-width twilight lantern banner + clean 2-column form */}
-        <section id="contact" className="space-y-12 border-b border-[#191c22]/10 py-16 md:py-24">
+        {/* Contact Section — clean stacked banner on mobile (art unobstructed!), panoramic overlay on sm+ */}
+        <section id="contact" className="space-y-10 border-b border-[#191c22]/10 py-14 md:space-y-12 md:py-24">
           <Reveal>
-            <div className="relative overflow-hidden rounded-3xl border-2 border-[#0f3866] bg-[#0f3866] shadow-xl">
+            <div className="overflow-hidden rounded-2xl border-2 border-[#0f3866] bg-[#0f3866] shadow-xl sm:relative sm:rounded-3xl">
               <img
                 src="./assets/images/contact-kathmandu.jpg"
                 alt="Twilight Himalayan gouache illustration with a glowing vermilion lantern and a paper airplane flying toward distant mountain town lights"
-                className="h-[230px] w-full object-cover object-[center_58%] sm:h-[270px]"
+                className="h-[175px] w-full object-cover object-[center_62%] sm:h-[270px] sm:object-[center_58%]"
               />
-              <div className="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#092442]/88 via-[#092442]/55 to-transparent" />
-              <div className="absolute inset-0 flex flex-col justify-center px-7 py-6 sm:px-12">
-                <p className="text-xs font-semibold uppercase tracking-[0.22em] text-[#ffd166]">Contact</p>
-                <h2 className="font-display mt-2 max-w-lg text-3xl font-bold leading-tight text-white sm:text-4xl">
+              <div className="pointer-events-none hidden sm:absolute sm:inset-0 sm:block sm:bg-gradient-to-r sm:from-[#092442]/88 sm:via-[#092442]/55 sm:to-transparent" />
+              <div className="bg-[#092442] px-5 py-5 sm:absolute sm:inset-0 sm:flex sm:flex-col sm:justify-center sm:bg-transparent sm:px-12 sm:py-6">
+                <p className="text-[11px] font-semibold uppercase tracking-[0.22em] text-[#ffd166] sm:text-xs">Contact</p>
+                <h2 className="font-display mt-1.5 max-w-lg text-2xl font-bold leading-tight text-white sm:mt-2 sm:text-4xl">
                   Let’s talk about your next system.
                 </h2>
-                <p className="mt-2.5 max-w-md text-sm leading-relaxed text-white/85">
+                <p className="mt-2 max-w-md text-xs leading-relaxed text-white/85 sm:mt-2.5 sm:text-sm">
                   Open to senior engineering roles, consulting, and commissioned client builds.
                 </p>
               </div>
@@ -578,15 +583,15 @@ export default function App() {
         </Suspense>
       )}
 
-      {/* Subtle scroll-to-top button once past hero */}
+      {/* Subtle single scroll-to-top button once past hero (never collides with text on mobile) */}
       {scrollY > 520 && (
         <button
           type="button"
           onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
-          className="fixed bottom-4 left-4 z-40 inline-flex h-10 w-10 items-center justify-center rounded-full border border-[#171a21]/12 bg-[#fffcf6]/95 text-[#0f3866] shadow-lg backdrop-blur transition hover:-translate-y-0.5"
+          className="fixed bottom-4 right-4 z-40 inline-flex h-9 w-9 items-center justify-center rounded-full border border-[#171a21]/15 bg-[#fffcf6]/90 text-[#0f3866] shadow-md backdrop-blur transition hover:-translate-y-0.5 sm:left-4 sm:right-auto sm:h-10 sm:w-10"
           aria-label="Back to top"
         >
-          <ArrowUp size={16} />
+          <ArrowUp size={15} />
         </button>
       )}
 

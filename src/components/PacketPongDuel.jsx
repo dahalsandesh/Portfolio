@@ -373,18 +373,18 @@ export default function PacketPongDuel({ onScore, soundOn, showAlgo }) {
           className="block h-auto w-full cursor-pointer select-none touch-none"
         />
         {phase === 'idle' && (
-          <div className="pointer-events-none absolute inset-0 flex items-center justify-center bg-[#092442]/35">
-            <div className="rounded-xl border-2 border-[#0f3866] bg-[#faf6ef] px-6 py-4 text-center text-xs shadow-xl">
-              <div className="font-display text-lg font-bold text-[#0f3866]">Pong vs. Sandesh</div>
-              <div className="mt-1 text-[#464c56]">Click to start · Move mouse, finger, or ↑ ↓ arrows.<br />First to 5. Good luck getting one past me.</div>
+          <div className="pointer-events-none absolute inset-0 flex items-center justify-center bg-[#092442]/30 p-3">
+            <div className="max-w-[250px] rounded-xl border-2 border-[#0f3866] bg-[#faf6ef]/95 px-4 py-2.5 text-center text-[11px] shadow-xl sm:max-w-none sm:px-6 sm:py-4 sm:text-xs">
+              <div className="font-display text-sm font-bold text-[#0f3866] sm:text-lg">Pong vs. Sandesh</div>
+              <div className="mt-0.5 text-[#464c56] sm:mt-1">Tap to start · Drag finger or ↑ ↓. First to 5.</div>
             </div>
           </div>
         )}
         {phase === 'over' && (
-          <div className="pointer-events-none absolute inset-0 flex items-center justify-center bg-[#092442]/50">
-            <div className="rounded-xl border-2 border-[#0f3866] bg-[#faf6ef] px-6 py-4 text-center text-xs shadow-xl">
-              <div className="font-display text-lg font-bold text-[#c84422]">Sandesh wins 5 – 0</div>
-              <div className="mt-1 text-[#464c56]">Best rally: <strong className="font-mono-tech">{hud.bestRally} hits</strong> · Click to rematch!</div>
+          <div className="pointer-events-none absolute inset-0 flex items-center justify-center bg-[#092442]/45 p-3">
+            <div className="max-w-[250px] rounded-xl border-2 border-[#0f3866] bg-[#faf6ef]/95 px-4 py-2.5 text-center text-[11px] shadow-xl sm:max-w-none sm:px-6 sm:py-4 sm:text-xs">
+              <div className="font-display text-sm font-bold text-[#c84422] sm:text-lg">Sandesh wins 5 – 0</div>
+              <div className="mt-0.5 text-[#464c56] sm:mt-1">Best rally: <strong className="font-mono-tech">{hud.bestRally}</strong> · Tap to rematch!</div>
             </div>
           </div>
         )}

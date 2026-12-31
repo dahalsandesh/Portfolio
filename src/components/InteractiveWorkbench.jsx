@@ -51,18 +51,18 @@ function ConcurrencyLab() {
 
   return (
     <div className="space-y-5">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex flex-wrap items-center gap-2">
-          <div className="inline-flex rounded-lg bg-[#f2ebe0] p-1 text-xs font-semibold">
-            <button type="button" onClick={() => { setStrategy('naive'); setEvents([]); }} className={`rounded-md px-3 py-1.5 transition ${strategy === 'naive' ? 'bg-white text-rose-700 shadow-sm' : 'text-[#565d68]'}`}>
-              Naive Check-Then-Insert
-            </button>
-            <button type="button" onClick={() => { setStrategy('atomic'); setEvents([]); }} className={`rounded-md px-3 py-1.5 transition ${strategy === 'atomic' ? 'bg-[#0f3866] text-white shadow-sm' : 'text-[#565d68]'}`}>
-              Atomic Postgres Lock
-            </button>
-          </div>
+      <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
+        <div className="grid w-full grid-cols-2 rounded-lg bg-[#f2ebe0] p-1 text-[11px] font-semibold sm:inline-flex sm:w-auto sm:text-xs">
+          <button type="button" onClick={() => { setStrategy('naive'); setEvents([]); }} className={`rounded-md px-2.5 py-2 transition sm:px-3 sm:py-1.5 ${strategy === 'naive' ? 'bg-white text-rose-700 shadow-sm' : 'text-[#565d68]'}`}>
+            <span className="sm:hidden">Naive Race</span>
+            <span className="hidden sm:inline">Naive Check-Then-Insert</span>
+          </button>
+          <button type="button" onClick={() => { setStrategy('atomic'); setEvents([]); }} className={`rounded-md px-2.5 py-2 transition sm:px-3 sm:py-1.5 ${strategy === 'atomic' ? 'bg-[#0f3866] text-white shadow-sm' : 'text-[#565d68]'}`}>
+            <span className="sm:hidden">Atomic Lock</span>
+            <span className="hidden sm:inline">Atomic Postgres Lock</span>
+          </button>
         </div>
-        <button type="button" onClick={fireBurst} disabled={running} className="inline-flex items-center gap-1.5 rounded-full bg-[#c84422] px-4 py-2 text-xs font-bold text-white transition hover:bg-[#a63518] disabled:opacity-60">
+        <button type="button" onClick={fireBurst} disabled={running} className="inline-flex w-full items-center justify-center gap-1.5 rounded-full bg-[#c84422] px-4 py-2.5 text-xs font-bold text-white transition hover:bg-[#a63518] disabled:opacity-60 sm:w-auto sm:py-2">
           <Play size={13} /> {running ? 'Simulating…' : 'Fire 8 Concurrent Requests'}
         </button>
       </div>
@@ -97,7 +97,7 @@ function ConcurrencyLab() {
           </div>
         </div>
       ) : (
-        <pre className="overflow-x-auto rounded-xl bg-[#092442] p-4 font-mono-tech text-[11px] leading-relaxed text-[#faf6ef]">
+        <pre className="overflow-x-auto rounded-xl bg-[#092442] p-3.5 font-mono-tech text-[10px] leading-relaxed text-[#faf6ef] sm:p-4 sm:text-[11px]">
 {strategy === 'atomic'
   ? `-- Zero race conditions even across multiple API containers
 ALTER TABLE venue_bookings ADD CONSTRAINT no_overlap

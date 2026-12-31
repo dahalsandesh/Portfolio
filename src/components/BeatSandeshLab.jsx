@@ -389,18 +389,18 @@ function PacketDashDuel({ onScore, soundOn, showAlgo }) {
           className="block h-auto w-full cursor-pointer select-none touch-manipulation"
         />
         {phase === 'idle' && (
-          <div className="pointer-events-none absolute inset-0 flex items-center justify-center bg-[#092442]/35">
-            <div className="rounded-xl border-2 border-[#0f3866] bg-[#faf6ef] px-6 py-4 text-center text-xs shadow-xl">
-              <div className="font-display text-lg font-bold text-[#0f3866]">Sky Race vs. Sandesh</div>
-              <div className="mt-1 text-[#464c56]">Tap / Click or press <kbd className="rounded bg-[#f2ebe0] px-1.5 py-0.5 font-mono-tech">Space</kbd>!<br />Both obey real gravity — watch Sandesh pull clutch saves!</div>
+          <div className="pointer-events-none absolute inset-0 flex items-center justify-center bg-[#092442]/30 p-3">
+            <div className="max-w-[260px] rounded-xl border-2 border-[#0f3866] bg-[#faf6ef]/95 px-4 py-2.5 text-center text-[11px] shadow-xl sm:max-w-none sm:px-6 sm:py-4 sm:text-xs">
+              <div className="font-display text-sm font-bold text-[#0f3866] sm:text-lg">Sky Race vs. Sandesh</div>
+              <div className="mt-0.5 text-[#464c56] sm:mt-1">Tap or <kbd className="rounded bg-[#f2ebe0] px-1 py-0.5 font-mono-tech">Space</kbd> to fly. Sandesh obeys real gravity!</div>
             </div>
           </div>
         )}
         {phase === 'crashed' && (
-          <div className="pointer-events-none absolute inset-0 flex items-center justify-center bg-[#092442]/50">
-            <div className="rounded-xl border-2 border-[#0f3866] bg-[#faf6ef] px-6 py-4 text-center text-xs shadow-xl">
-              <div className="font-display text-lg font-bold text-[#c84422]">Boom! Sandesh saved it again ({hud.sandesh}+)</div>
-              <div className="mt-1 text-[#464c56]">Your score: <strong className="font-mono-tech">{hud.you}</strong> · Tap or press <kbd className="rounded bg-[#f2ebe0] px-1.5 py-0.5 font-mono-tech">Space</kbd> for another run.</div>
+          <div className="pointer-events-none absolute inset-0 flex items-center justify-center bg-[#092442]/45 p-3">
+            <div className="max-w-[260px] rounded-xl border-2 border-[#0f3866] bg-[#faf6ef]/95 px-4 py-2.5 text-center text-[11px] shadow-xl sm:max-w-none sm:px-6 sm:py-4 sm:text-xs">
+              <div className="font-display text-sm font-bold text-[#c84422] sm:text-lg">Boom! Sandesh saved it ({hud.sandesh}+)</div>
+              <div className="mt-0.5 text-[#464c56] sm:mt-1">Score: <strong className="font-mono-tech">{hud.you}</strong> · Tap to fly again.</div>
             </div>
           </div>
         )}
@@ -656,25 +656,26 @@ export default function BeatSandeshLab() {
   }, []);
 
   const games = [
-    ['pong', 'Pong vs. Sandesh'],
-    ['dash', 'Sky Race (Flappy)'],
-    ['ttt', 'Tic-Tac-Toe'],
+    ['pong', 'Pong', 'Pong vs. Sandesh'],
+    ['dash', 'Sky Race', 'Sky Race (Flappy)'],
+    ['ttt', 'Tic-Tac-Toe', 'Tic-Tac-Toe'],
   ];
 
   return (
     <div className="overflow-hidden rounded-2xl border-2 border-[#0f3866] bg-[#fffcf6] shadow-2xl">
       <div className="flex flex-col gap-2.5 border-b-2 border-[#0f3866] bg-[#0f3866] px-3 py-3 text-white sm:flex-row sm:flex-wrap sm:items-center sm:justify-between sm:px-6">
-        <div className="no-scrollbar flex flex-nowrap gap-1.5 overflow-x-auto">
-          {games.map(([id, label]) => (
+        <div className="grid grid-cols-3 gap-1.5 sm:flex sm:flex-nowrap">
+          {games.map(([id, shortLabel, longLabel]) => (
             <button
               key={id}
               type="button"
               onClick={() => setGame(id)}
-              className={`shrink-0 whitespace-nowrap rounded-full px-3.5 py-1.5 text-xs font-bold transition sm:px-4 ${
+              className={`whitespace-nowrap rounded-full px-2.5 py-1.5 text-[11px] font-bold transition sm:px-4 sm:text-xs ${
                 game === id ? 'bg-[#c84422] text-white shadow' : 'bg-white/10 text-white/85 hover:bg-white/20'
               }`}
             >
-              {label}
+              <span className="sm:hidden">{shortLabel}</span>
+              <span className="hidden sm:inline">{longLabel}</span>
             </button>
           ))}
         </div>
@@ -701,9 +702,9 @@ export default function BeatSandeshLab() {
       </div>
 
       {globalStats && (
-        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#0f3866]/15 bg-[#f2ebe0] px-6 py-2 font-mono-tech text-[11px] font-semibold text-[#0f3866]">
-          <span>Global Record — Sandesh: {globalStats.sandeshWins}W · {globalStats.draws}D · <span className="text-[#c84422]">0L</span></span>
-          <span className="text-[#565d68]">Best arcade score: {globalStats.dashBest} · Runs: {globalStats.dashRuns}</span>
+        <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 border-b border-[#0f3866]/15 bg-[#f2ebe0] px-4 py-2 font-mono-tech text-[10px] font-semibold text-[#0f3866] sm:px-6 sm:text-[11px]">
+          <span>Sandesh: {globalStats.sandeshWins}W · {globalStats.draws}D · <span className="text-[#c84422]">0L</span></span>
+          <span className="text-[#565d68]">Best: {globalStats.dashBest} · Runs: {globalStats.dashRuns}</span>
         </div>
       )}
 

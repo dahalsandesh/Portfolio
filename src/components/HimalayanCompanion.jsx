@@ -101,7 +101,7 @@ export default function HimalayanCompanion() {
   const VIcon = vW.Icon;
 
   return (
-    <div className="fixed bottom-3 right-3 z-40 flex flex-col items-end gap-2 sm:bottom-4 sm:right-4">
+    <div className="fixed bottom-4 right-4 z-40 hidden flex-col items-end gap-2 sm:flex">
       {open && (
         <div className="w-[min(18rem,calc(100vw-1.5rem))] rounded-2xl border border-[#171a21]/10 bg-[#fffcf6] p-4 text-xs shadow-2xl">
           <div className="flex items-start justify-between gap-2">
