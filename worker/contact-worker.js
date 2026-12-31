@@ -763,24 +763,55 @@ export default {
           footerNote: 'Tip: Clicking Reply in Gmail answers the visitor directly.',
         });
 
-        const visitorHtml = buildEmailHtml({
-          eyebrow: 'Message Received',
-          heading: `Thanks for reaching out, ${firstName}.`,
-          bodyHtml: `
-            <p style="margin:0 0 12px;">I’ve received your note regarding <strong>${escHtml(topic)}</strong> and appreciate you taking the time to connect.</p>
-            <p style="margin:0 0 16px;">I personally read every message and typically reply within <strong>24 hours</strong> (Kathmandu time, NPT — flexible with US, EU &amp; APAC hours).</p>
-            <div style="background:#faf6ef;border:1px solid #ebe4d8;border-radius:10px;padding:14px 16px;margin-top:14px;">
-              <div style="font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:0.12em;color:#5c626d;margin-bottom:6px;">Your message</div>
-              <div style="font-size:13.5px;line-height:1.55;color:#2c333f;white-space:pre-wrap;">${escHtml(message)}</div>
-            </div>
-            <p style="margin:18px 0 0;color:#464c56;">If it’s time-sensitive, simply reply directly to this email.</p>
-          `,
-          ctaHtml: `
-            <a href="https://dahalsandesh.com.np/#interactive" style="display:inline-block;background:#0f3866;color:#ffffff;text-decoration:none;font-size:13px;font-weight:600;padding:10px 20px;border-radius:999px;margin-right:8px;">Explore Live Lab</a>
-            <a href="https://dahalsandesh.com.np/assets/Resume_Sandesh_Dahal.pdf" style="display:inline-block;background:#faf6ef;color:#0f3866;border:1px solid #0f3866;text-decoration:none;font-size:13px;font-weight:600;padding:9px 18px;border-radius:999px;">Download Resume</a>
-          `,
-          footerNote: 'You received this confirmation because you submitted the contact form on dahalsandesh.com.np.',
-        });
+        const visitorHtml = `<!doctype html>
+<html lang="en">
+<head><meta charset="UTF-8" /><meta name="viewport" content="width=device-width,initial-scale=1" /></head>
+<body style="margin:0;padding:0;background:#f4efe6;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#171a21;">
+  <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background:#f4efe6;padding:32px 14px;">
+    <tr>
+      <td align="center">
+        <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="max-width:480px;background:#ffffff;border-radius:18px;overflow:hidden;border:1px solid #e5ddd0;box-shadow:0 10px 30px rgba(15,56,102,0.08);">
+          <tr>
+            <td style="padding:0;background:#0f3866;border-bottom:3px solid #c84422;">
+              <img src="https://dahalsandesh.com.np/assets/images/contact-kathmandu.jpg" alt="Kathmandu twilight illustration" width="480" style="display:block;width:100%;height:132px;object-fit:cover;object-position:center 60%;border:0;" />
+            </td>
+          </tr>
+          <tr>
+            <td align="center" style="padding:30px 28px 26px;text-align:center;">
+              <div style="display:inline-block;background:#f2ebe0;color:#0f3866;font-size:10px;font-weight:700;letter-spacing:0.12em;text-transform:uppercase;padding:4px 10px;border-radius:999px;margin-bottom:14px;">
+                Auto-Reply · Received
+              </div>
+              <h1 style="margin:0;font-family:Georgia,'Times New Roman',serif;font-size:24px;line-height:1.25;color:#0f3866;">
+                Got your message, ${escHtml(firstName)}.
+              </h1>
+              <p style="margin:10px 0 0;font-size:14.5px;line-height:1.55;color:#464c56;max-width:340px;">
+                Thanks for reaching out. I’ll reply personally within <strong>24 hours</strong>.
+              </p>
+              <div style="margin:22px 0 0;">
+                <a href="https://dahalsandesh.com.np" style="display:inline-block;background:#0f3866;color:#ffffff;text-decoration:none;font-size:13px;font-weight:600;padding:10px 22px;border-radius:999px;margin:0 4px 6px;">Visit Portfolio</a>
+                <a href="https://dahalsandesh.com.np/assets/Resume_Sandesh_Dahal.pdf" style="display:inline-block;background:#ffffff;color:#0f3866;border:1px solid #cbd5e1;text-decoration:none;font-size:13px;font-weight:600;padding:9px 18px;border-radius:999px;margin:0 4px 6px;">Resume PDF</a>
+              </div>
+              <p style="margin:18px 0 0;font-size:11px;line-height:1.5;color:#7a828e;">
+                Topic: ${escHtml(topic)} · Automated confirmation — feel free to reply directly to add details.
+              </p>
+            </td>
+          </tr>
+          <tr>
+            <td align="center" style="background:#faf6ef;padding:14px 20px;border-top:1px solid #ebe4d8;font-size:11px;color:#6b7280;">
+              <strong style="color:#0f3866;">Sandesh Dahal</strong> · Kathmandu, Nepal<br />
+              <a href="mailto:hello@dahalsandesh.com.np" style="color:#5c626d;text-decoration:none;">hello@dahalsandesh.com.np</a>
+              &nbsp;·&nbsp;
+              <a href="https://github.com/dahalsandesh" style="color:#5c626d;text-decoration:none;">GitHub</a>
+              &nbsp;·&nbsp;
+              <a href="https://linkedin.com/in/sandesh-dahal-56b910255/" style="color:#5c626d;text-decoration:none;">LinkedIn</a>
+            </td>
+          </tr>
+        </table>
+      </td>
+    </tr>
+  </table>
+</body>
+</html>`;
 
         await Promise.all([
           // 1) Branded HTML + text alert to Sandesh
@@ -804,8 +835,8 @@ export default {
               from: env.AUTO_REPLY_FROM,
               to: [email],
               reply_to: 'hello@dahalsandesh.com.np',
-              subject: `Thanks for reaching out, ${firstName}`,
-              text: `Hi ${firstName},\n\nThanks for your message regarding "${topic}". I've received it and typically reply within 24 hours.\n\nYour message:\n"${message}"\n\nIf it's time-sensitive, you can reply directly to this email.\n\nBest regards,\nSandesh Dahal\nSoftware Engineer & Systems Architect\nhttps://dahalsandesh.com.np`,
+              subject: `Got your message, ${firstName}`,
+              text: `Hi ${firstName},\n\nGot your message (${topic}). I’ll reply personally within 24 hours.\n\nThis is an automated confirmation — feel free to reply directly to add details.\n\n— Sandesh Dahal\nhttps://dahalsandesh.com.np`,
               html: visitorHtml,
             }),
           }).catch(() => null),
