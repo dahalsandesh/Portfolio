@@ -653,21 +653,42 @@ export default {
         }).catch(() => null);
       }
 
-      // Auto-reply hook (activates automatically once RESEND_API_KEY & AUTO_REPLY_FROM secrets are set)
+      // Resend email pipeline: instant notification to Sandesh + warm auto-reply to visitor
       if (env.RESEND_API_KEY && env.AUTO_REPLY_FROM) {
-        await fetch('https://api.resend.com/emails', {
-          method: 'POST',
-          headers: {
-            Authorization: `Bearer ${env.RESEND_API_KEY}`,
-            'Content-Type': 'application/json',
-          },
-          body: JSON.stringify({
-            from: env.AUTO_REPLY_FROM,
-            to: [email],
-            subject: `Thanks for reaching out, ${name}`,
-            text: `Hi ${name},\n\nThanks for your message regarding "${topic}". I've received it and typically reply within 24 hours.\n\nBest regards,\nSandesh Dahal\nhttps://dahalsandesh.com.np`,
-          }),
-        }).catch(() => null);
+        const resendHeaders = {
+          Authorization: `Bearer ${env.RESEND_API_KEY}`,
+          'Content-Type': 'application/json',
+        };
+        const loc = [entry.city, entry.country].filter(Boolean).join(', ') || 'Unknown';
+        const ctxLine = visitCtx
+          ? `\nVisitor context: Ref=${visitCtx.referrer || 'Direct'} · Time=${visitCtx.timeSpentSec || 0}s · Scroll=${visitCtx.maxScrollPct || 0}% · Sections=${(visitCtx.sections || []).join(', ') || 'top'} · Device=${visitCtx.device || 'unknown'}`
+          : '';
+        await Promise.all([
+          // 1) Alert Sandesh (clicking Reply goes straight to the visitor!)
+          fetch('https://api.resend.com/emails', {
+            method: 'POST',
+            headers: resendHeaders,
+            body: JSON.stringify({
+              from: env.AUTO_REPLY_FROM,
+              to: ['hello@dahalsandesh.com.np'],
+              reply_to: email,
+              subject: `[Portfolio] ${topic} — ${name}`,
+              text: `New inquiry from dahalsandesh.com.np\n\nName: ${name}\nEmail: ${email}${phone ? `\nWhatsApp / Mobile: ${phone}` : ''}\nTopic: ${topic}\nLocation: ${loc} (${entry.colo})${ctxLine}\n\nMessage:\n${message}`,
+            }),
+          }).catch(() => null),
+          // 2) Auto-reply to visitor
+          fetch('https://api.resend.com/emails', {
+            method: 'POST',
+            headers: resendHeaders,
+            body: JSON.stringify({
+              from: env.AUTO_REPLY_FROM,
+              to: [email],
+              reply_to: 'hello@dahalsandesh.com.np',
+              subject: `Thanks for reaching out, ${name}`,
+              text: `Hi ${name},\n\nThanks for your message regarding "${topic}". I've received it and typically reply within 24 hours.\n\nIf it's urgent, you can reply directly to this email.\n\nBest regards,\nSandesh Dahal\nSoftware Engineer & Systems Architect\nhttps://dahalsandesh.com.np`,
+            }),
+          }).catch(() => null),
+        ]);
       }
 
       return json({ ok: true, id: entry.id, stored: Boolean(env.PORTFOLIO_KV) }, 201, headers);

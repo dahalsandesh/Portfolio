@@ -4,7 +4,7 @@ export const PROFILE = {
   location: 'Kathmandu, Nepal',
   timezone: 'Asia/Kathmandu',
   yearsExp: '3+',
-  email: 'dahalsandesh55@gmail.com',
+  email: 'hello@dahalsandesh.com.np',
   github: 'https://github.com/dahalsandesh',
   linkedin: 'https://linkedin.com/in/sandesh-dahal-56b910255/',
   x: 'https://x.com/dAHAL__sANDESH',
