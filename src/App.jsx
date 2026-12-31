@@ -408,7 +408,7 @@ export default function App() {
           <div className="divide-y divide-[#191c22]/10">
             {EXPERIENCE.map((item, idx) => (
               <Reveal key={item.company} delay={idx * 90}>
-              <div className="grid gap-6 py-10 first:pt-0 last:pb-0 md:grid-cols-12">
+              <div className={`grid gap-6 md:grid-cols-12 ${idx === 0 ? 'pb-10' : 'pt-10'}`}>
                 <div className="md:col-span-4">
                   <div className="text-xs font-semibold uppercase tracking-wider text-[#d94f2a]">{item.period}</div>
                   <h3 className="font-display mt-1 text-2xl font-bold text-[#0f3866]">{item.company}</h3>
