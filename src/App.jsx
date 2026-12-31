@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { Suspense, lazy, useEffect, useRef, useState } from 'react';
 import { ArrowUp, ArrowUpRight, Check, ChevronDown, Copy, Download, ExternalLink, Github, Linkedin, Mail, Send, X } from 'lucide-react';
 import { EXPERIENCE, PROFILE, PROJECTS, STACK } from './data/profile.js';
 import InteractiveWorkbench from './components/InteractiveWorkbench.jsx';
@@ -8,6 +8,8 @@ import HimalayanCompanion from './components/HimalayanCompanion.jsx';
 import Reveal from './components/Reveal.jsx';
 import { PORTFOLIO_API } from './data/api.js';
 import { getSessionId, initVisitorAnalytics } from './lib/analytics.js';
+
+const AdminModal = lazy(() => import('./components/AdminModal.jsx'));
 
 const CONTACT_API = PORTFOLIO_API;
 
@@ -20,8 +22,40 @@ export default function App() {
   const [progress, setProgress] = useState(0);
   const [form, setForm] = useState({ name: '', email: '', phone: '', topic: 'Senior Engineering Role', message: '', website: '' });
   const [formState, setFormState] = useState({ status: 'idle', note: '' });
+  const [adminOpen, setAdminOpen] = useState(false);
+  const footTapsRef = useRef({ count: 0, ts: 0 });
 
   useEffect(() => initVisitorAnalytics(), []);
+
+  // Hidden admin triggers: Ctrl/Cmd+Shift+A, #admin URL hash, or 5 quick taps on footer copyright
+  useEffect(() => {
+    const checkHash = () => {
+      if (window.location.hash === '#admin') setAdminOpen(true);
+    };
+    const onKey = (e) => {
+      if ((e.ctrlKey || e.metaKey) && e.shiftKey && e.key.toLowerCase() === 'a') {
+        e.preventDefault();
+        setAdminOpen((v) => !v);
+      }
+    };
+    checkHash();
+    window.addEventListener('hashchange', checkHash);
+    window.addEventListener('keydown', onKey);
+    return () => {
+      window.removeEventListener('hashchange', checkHash);
+      window.removeEventListener('keydown', onKey);
+    };
+  }, []);
+
+  const handleFooterTap = () => {
+    const now = Date.now();
+    if (now - footTapsRef.current.ts > 2000) footTapsRef.current = { count: 1, ts: now };
+    else footTapsRef.current.count += 1;
+    if (footTapsRef.current.count >= 5) {
+      footTapsRef.current = { count: 0, ts: 0 };
+      setAdminOpen(true);
+    }
+  };
 
   useEffect(() => {
     let raf = 0;
@@ -481,8 +515,14 @@ export default function App() {
       </main>
 
       <footer className="border-t border-[#191c22]/10 bg-[#f2ebe0] py-7 text-center text-xs text-[#5c626d]">
-        © {new Date().getFullYear()} {PROFILE.name} · Kathmandu, Nepal
+        <span onClick={handleFooterTap} className="select-none">© {new Date().getFullYear()} {PROFILE.name}</span> · Kathmandu, Nepal
       </footer>
+
+      {adminOpen && (
+        <Suspense fallback={null}>
+          <AdminModal open={adminOpen} onClose={() => { setAdminOpen(false); if (window.location.hash === '#admin') history.replaceState(null, '', window.location.pathname); }} />
+        </Suspense>
+      )}
 
       {/* Subtle scroll-to-top button once past hero */}
       {scrollY > 520 && (

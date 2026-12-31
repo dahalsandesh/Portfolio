@@ -46,11 +46,113 @@ function safeEqual(a, b) {
   return diff === 0;
 }
 
-function isAuthorized(request, env) {
-  if (!env.ADMIN_KEY) return false;
+const enc = new TextEncoder();
+const B32 = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567';
+
+function toBase64Url(bytes) {
+  let str = '';
+  for (const b of bytes) str += String.fromCharCode(b);
+  return btoa(str).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+}
+
+function fromBase64Url(str) {
+  const padded = str.replace(/-/g, '+').replace(/_/g, '/').padEnd(Math.ceil(str.length / 4) * 4, '=');
+  const bin = atob(padded);
+  const out = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i += 1) out[i] = bin.charCodeAt(i);
+  return out;
+}
+
+function randomBase32(len = 20) {
+  const bytes = crypto.getRandomValues(new Uint8Array(len));
+  let out = '';
+  for (const b of bytes) out += B32[b % 32];
+  return out;
+}
+
+function base32ToBytes(b32) {
+  const clean = b32.toUpperCase().replace(/[^A-Z2-7]/g, '');
+  let bits = 0;
+  let val = 0;
+  const out = [];
+  for (const ch of clean) {
+    val = (val << 5) | B32.indexOf(ch);
+    bits += 5;
+    if (bits >= 8) {
+      out.push((val >>> (bits - 8)) & 0xff);
+      bits -= 8;
+    }
+  }
+  return new Uint8Array(out);
+}
+
+async function hashPassword(password, saltB64) {
+  const salt = saltB64 ? fromBase64Url(saltB64) : crypto.getRandomValues(new Uint8Array(16));
+  const key = await crypto.subtle.importKey('raw', enc.encode(password), 'PBKDF2', false, ['deriveBits']);
+  const bits = await crypto.subtle.deriveBits({ name: 'PBKDF2', salt, iterations: 100000, hash: 'SHA-256' }, key, 256);
+  return { hash: toBase64Url(new Uint8Array(bits)), salt: toBase64Url(salt) };
+}
+
+async function totpCode(secretB32, counterOffset = 0) {
+  const step = Math.floor(Date.now() / 30000) + counterOffset;
+  const buf = new ArrayBuffer(8);
+  const dv = new DataView(buf);
+  dv.setUint32(4, step, false);
+  const key = await crypto.subtle.importKey('raw', base32ToBytes(secretB32), { name: 'HMAC', hash: 'SHA-1' }, false, ['sign']);
+  const sig = new Uint8Array(await crypto.subtle.sign('HMAC', key, buf));
+  const off = sig[sig.length - 1] & 0x0f;
+  const code = ((sig[off] & 0x7f) << 24) | ((sig[off + 1] & 0xff) << 16) | ((sig[off + 2] & 0xff) << 8) | (sig[off + 3] & 0xff);
+  return String(code % 1000000).padStart(6, '0');
+}
+
+async function verifyTotp(secretB32, token) {
+  const clean = String(token || '').replace(/\s+/g, '');
+  if (!/^\d{6}$/.test(clean)) return false;
+  for (const offset of [-1, 0, 1]) {
+    if (safeEqual(await totpCode(secretB32, offset), clean)) return true;
+  }
+  return false;
+}
+
+async function signSession(payload, env) {
+  const secret = env.JWT_SECRET || env.ADMIN_KEY || '';
+  if (!secret) throw new Error('Missing signing secret');
+  const h = toBase64Url(enc.encode(JSON.stringify({ alg: 'HS256', typ: 'JWT' })));
+  const p = toBase64Url(enc.encode(JSON.stringify(payload)));
+  const key = await crypto.subtle.importKey('raw', enc.encode(secret), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
+  const sig = new Uint8Array(await crypto.subtle.sign('HMAC', key, enc.encode(`${h}.${p}`)));
+  return `${h}.${p}.${toBase64Url(sig)}`;
+}
+
+async function verifySession(token, env) {
+  try {
+    const secret = env.JWT_SECRET || env.ADMIN_KEY || '';
+    if (!secret || !token || token.split('.').length !== 3) return null;
+    const [h, p, s] = token.split('.');
+    const key = await crypto.subtle.importKey('raw', enc.encode(secret), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
+    const expected = toBase64Url(new Uint8Array(await crypto.subtle.sign('HMAC', key, enc.encode(`${h}.${p}`))));
+    if (!safeEqual(s, expected)) return null;
+    const payload = JSON.parse(new TextDecoder().decode(fromBase64Url(p)));
+    if (!payload.exp || Date.now() > payload.exp) return null;
+    return payload;
+  } catch {
+    return null;
+  }
+}
+
+async function getAuthSession(request, env) {
   const auth = request.headers.get('Authorization') || '';
   const token = auth.startsWith('Bearer ') ? auth.slice(7).trim() : '';
-  return safeEqual(token, env.ADMIN_KEY);
+  if (!token) return null;
+  // Support signed JWT sessions
+  if (token.includes('.')) {
+    return verifySession(token, env);
+  }
+  // Support legacy ADMIN_KEY only for CLI automation / one-time setup
+  if (env.ADMIN_KEY && safeEqual(token, env.ADMIN_KEY)) {
+    return { email: 'admin-key', role: 'admin', isLegacyKey: true };
+  }
+  return null;
 }
 
 function parseUA(ua = '') {
@@ -545,10 +647,106 @@ export default {
       return json({ ok: true, id: entry.id, stored: Boolean(env.PORTFOLIO_KV) }, 201, headers);
     }
 
-    // 6. Private Admin APIs (Bearer ADMIN_KEY required)
+    // 6. Admin Auth + Private Admin APIs (Email/Password + TOTP Authenticator + signed 8h JWT)
+    if (path === '/api/admin/status' && request.method === 'GET') {
+      const cfg = await readJsonKV(env, 'auth:admin', null);
+      return json({ ok: true, configured: Boolean(cfg?.email && cfg?.hash), totpEnabled: Boolean(cfg?.totpEnabled) }, 200, headers);
+    }
+
+    if (path === '/api/admin/setup' && request.method === 'POST') {
+      const existing = await readJsonKV(env, 'auth:admin', null);
+      if (existing?.email && existing?.hash) {
+        return json({ ok: false, error: 'Admin account already configured.' }, 409, headers);
+      }
+      let body = {};
+      try { body = await request.json(); } catch { return json({ ok: false, error: 'Invalid JSON' }, 400, headers); }
+      // Requires the one-time setup token (ADMIN_KEY) so random visitors cannot claim the admin account!
+      if (!env.ADMIN_KEY || !safeEqual(String(body.setupKey || '').trim(), env.ADMIN_KEY)) {
+        return json({ ok: false, error: 'Invalid one-time setup key.' }, 403, headers);
+      }
+      const email = String(body.email || '').trim().toLowerCase();
+      const password = String(body.password || '');
+      if (!email.includes('@') || password.length < 8) {
+        return json({ ok: false, error: 'Use a valid email and a password of at least 8 characters.' }, 400, headers);
+      }
+      const { hash, salt } = await hashPassword(password);
+      const totpSecret = randomBase32(20);
+      await env.PORTFOLIO_KV.put('auth:admin', JSON.stringify({
+        email,
+        hash,
+        salt,
+        totpSecret,
+        totpEnabled: false,
+        createdAt: new Date().toISOString(),
+      }));
+      const session = await signSession({ email, role: 'admin', exp: Date.now() + 8 * 3600 * 1000 }, env);
+      const otpauth = `otpauth://totp/${encodeURIComponent('Sandesh Portfolio')}:${encodeURIComponent(email)}?secret=${totpSecret}&issuer=${encodeURIComponent('Sandesh Portfolio')}`;
+      return json({ ok: true, token: session, email, totpEnabled: false, totpSecret, otpauth }, 201, headers);
+    }
+
+    if (path === '/api/admin/login' && request.method === 'POST') {
+      const ip = request.headers.get('CF-Connecting-IP') || 'anon';
+      const rlKey = `auth_rl:${ip}`;
+      if (env.PORTFOLIO_KV) {
+        const tries = Number((await env.PORTFOLIO_KV.get(rlKey)) || 0);
+        if (tries >= 5) {
+          return json({ ok: false, error: 'Too many failed attempts. Wait 15 minutes and try again.' }, 429, headers);
+        }
+      }
+      let body = {};
+      try { body = await request.json(); } catch { return json({ ok: false, error: 'Invalid JSON' }, 400, headers); }
+      const cfg = await readJsonKV(env, 'auth:admin', null);
+      if (!cfg?.email || !cfg?.hash) {
+        return json({ ok: false, error: 'Admin account not set up yet.' }, 400, headers);
+      }
+      const email = String(body.email || '').trim().toLowerCase();
+      const password = String(body.password || '');
+      const { hash } = await hashPassword(password, cfg.salt);
+      const passOk = safeEqual(email, cfg.email) && safeEqual(hash, cfg.hash);
+      const totpOk = !cfg.totpEnabled || (await verifyTotp(cfg.totpSecret, body.totp));
+      if (!passOk || !totpOk) {
+        if (env.PORTFOLIO_KV) {
+          const tries = Number((await env.PORTFOLIO_KV.get(rlKey)) || 0);
+          await env.PORTFOLIO_KV.put(rlKey, String(tries + 1), { expirationTtl: 900 });
+        }
+        if (passOk && !totpOk) {
+          return json({ ok: false, error: 'Invalid 6-digit authenticator code.', needTotp: true }, 401, headers);
+        }
+        return json({ ok: false, error: 'Invalid email or password.' }, 401, headers);
+      }
+      if (env.PORTFOLIO_KV) await env.PORTFOLIO_KV.delete(rlKey);
+      const session = await signSession({ email: cfg.email, role: 'admin', exp: Date.now() + 8 * 3600 * 1000 }, env);
+      return json({ ok: true, token: session, email: cfg.email, totpEnabled: Boolean(cfg.totpEnabled) }, 200, headers);
+    }
+
     if (path.startsWith('/api/admin/')) {
-      if (!isAuthorized(request, env)) {
+      const session = await getAuthSession(request, env);
+      if (!session) {
         return json({ ok: false, error: 'Unauthorized' }, 401, headers);
+      }
+
+      if (path === '/api/admin/totp' && request.method === 'GET') {
+        const cfg = await readJsonKV(env, 'auth:admin', null);
+        if (!cfg) return json({ ok: false, error: 'Not configured' }, 400, headers);
+        const secret = cfg.totpSecret || randomBase32(20);
+        if (!cfg.totpSecret && env.PORTFOLIO_KV) {
+          cfg.totpSecret = secret;
+          await env.PORTFOLIO_KV.put('auth:admin', JSON.stringify(cfg));
+        }
+        const otpauth = `otpauth://totp/${encodeURIComponent('Sandesh Portfolio')}:${encodeURIComponent(cfg.email)}?secret=${secret}&issuer=${encodeURIComponent('Sandesh Portfolio')}`;
+        return json({ ok: true, email: cfg.email, totpEnabled: Boolean(cfg.totpEnabled), totpSecret: cfg.totpEnabled ? '' : secret, otpauth: cfg.totpEnabled ? '' : otpauth }, 200, headers);
+      }
+
+      if (path === '/api/admin/totp/enable' && request.method === 'POST') {
+        let body = {};
+        try { body = await request.json(); } catch { return json({ ok: false, error: 'Invalid JSON' }, 400, headers); }
+        const cfg = await readJsonKV(env, 'auth:admin', null);
+        if (!cfg?.totpSecret) return json({ ok: false, error: 'No TOTP secret generated.' }, 400, headers);
+        const valid = await verifyTotp(cfg.totpSecret, body.code);
+        if (!valid) return json({ ok: false, error: 'Code did not match — check your device time and try again.' }, 400, headers);
+        cfg.totpEnabled = true;
+        await env.PORTFOLIO_KV.put('auth:admin', JSON.stringify(cfg));
+        return json({ ok: true, totpEnabled: true }, 200, headers);
       }
 
       if (path === '/api/admin/inquiries' && request.method === 'GET') {
