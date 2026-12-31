@@ -616,7 +616,7 @@ export default function App() {
                     Retro &amp; multiplayer browser games.
                   </h2>
                   <p className="max-w-lg text-sm leading-relaxed text-zinc-300">
-                    46 browser games — Nitro Rash 3D, Bagchal, Air Hockey, Sync Wavelength, and real-time rooms for up to 30+ players.
+                    48 browser games — Nitro Rash 3D, Who Is More?, Sync Wavelength, Air Hockey, and real-time rooms for up to 30+ players.
                   </p>
                   <a
                     href="https://play.dahalsandesh.com.np"
